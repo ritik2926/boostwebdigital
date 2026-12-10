@@ -6,12 +6,12 @@ import { ORGANIZATION, PERSON, WEBSITE, faqPage } from "@/lib/schema";
 
 const SITE_URL = "https://boostwebdigital.com";
 
-const TITLE = "Performance Marketing, SEO, AEO & GEO Agency";
+const TITLE = "SEO, AEO & Performance Marketing Agency";
 const DESCRIPTION =
-  "Boost Web Digital combines SEO, AEO, GEO and performance marketing so your brand ranks on Google, gets recommended by AI search, and turns attention into leads.";
+  "Boost Web Digital is a performance marketing and SEO agency. We combine SEO, AEO, GEO and Google & Meta Ads to grow your traffic, AI visibility and leads.";
 
 export const metadata: Metadata = {
-  title: { absolute: "Performance Marketing, SEO, AEO & GEO Agency | Boost Web Digital" },
+  title: { absolute: "SEO, AEO & Performance Marketing Agency | Boost Web Digital" },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
@@ -23,16 +23,16 @@ export const metadata: Metadata = {
 };
 
 const SERVICES_FOR_SCHEMA = [
-  { name: "Performance Marketing", description: "Google Ads and Meta Ads managed against cost per lead and ROAS." },
-  { name: "Search Engine Optimisation", description: "Technical SEO, keyword strategy, content and links for organic growth." },
-  { name: "Answer Engine Optimisation (AEO)", description: "Content structured to be quoted in AI Overviews, featured snippets and voice answers." },
+  { name: "Performance Marketing", description: "Google Ads and Meta Ads management measured against cost per lead, ROAS and revenue." },
+  { name: "SEO Services", description: "Keyword research, on-page SEO, content strategy and link building for organic growth." },
+  { name: "Answer Engine Optimization (AEO)", description: "Content, FAQ and schema optimization for Google AI Overviews, featured snippets and voice search." },
   {
-    name: "Generative Engine Optimisation (GEO)",
-    description: "Entity, schema and mention work that gets brands recommended by ChatGPT, Perplexity and Gemini.",
+    name: "Generative Engine Optimization (GEO)",
+    description: "Entity, structured data and brand-mention work that gets brands recommended by ChatGPT, Perplexity and Gemini.",
     url: `${SITE_URL}/ai-visibility-geo/`,
   },
-  { name: "Technical SEO", description: "Core Web Vitals, structured data, indexing and site architecture." },
-  { name: "Web Design & Automation", description: "Conversion-focused websites and marketing automation." },
+  { name: "Technical SEO", description: "Site audits, Core Web Vitals, crawl and index fixes, site architecture and schema markup." },
+  { name: "Web Design & Marketing Automation", description: "Conversion-focused websites and automated lead follow-up." },
 ];
 
 const webPage = {
