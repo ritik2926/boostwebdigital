@@ -181,6 +181,27 @@ function ScrollText({ text, className, as = "p" }: { text: string; className?: s
   );
 }
 
+/**
+ * Letter-by-letter "roll" on hover: each character slides up and a copy slides
+ * in from below, staggered. Triggered by hovering any ancestor with
+ * .lh-roll-host, .lh-btn-dark or .lh-btn-light (see lighter.css). Screen
+ * readers and crawlers get the plain text once via .sr-only.
+ */
+function Roll({ children }: { children: string }) {
+  return (
+    <>
+      <span className="sr-only">{children}</span>
+      <span aria-hidden className="lh-roll">
+        {Array.from(children).map((c, i) => (
+          <span key={i} className="lh-ch" data-c={c} style={{ "--i": i } as React.CSSProperties}>
+            {c}
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
 function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
@@ -251,13 +272,13 @@ function Nav() {
         </div>
         <nav className="hidden rounded-full bg-white px-2 py-1.5 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] md:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-full px-4 py-1.5 text-sm text-[var(--lh-ink)] transition-colors hover:bg-[var(--lh-bg)]">
-              {n.label}
+            <Link key={n.href} href={n.href} className="lh-roll-host rounded-full px-4 py-1.5 text-sm text-[var(--lh-ink)] transition-colors hover:bg-[var(--lh-bg)]">
+              <Roll>{n.label}</Roll>
             </Link>
           ))}
         </nav>
         <Link href="/contact/" className="lh-btn-dark hidden md:inline-flex">
-          Start a Project
+          <Roll>Start a Project</Roll>
         </Link>
         <button
           type="button"
@@ -283,7 +304,7 @@ function Nav() {
               </Link>
             ))}
             <Link href="/contact/" className="lh-btn-dark mt-1">
-              Start a Project
+              <Roll>Start a Project</Roll>
             </Link>
           </motion.nav>
         )}
@@ -373,10 +394,10 @@ function Hero() {
         className="mt-10 flex flex-wrap items-center justify-center gap-3"
       >
         <Link href="/tools/" className="lh-btn-light">
-          Free AI Visibility Check
+          <Roll>Free AI Visibility Check</Roll>
         </Link>
         <Link href="/contact/" className="lh-btn-dark">
-          Get a Free Growth Audit
+          <Roll>Get a Free Growth Audit</Roll>
         </Link>
       </motion.div>
     </section>
@@ -514,7 +535,7 @@ function About() {
               ))}
             </ul>
           </div>
-          <div className="absolute -left-6 bottom-24 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_32px_rgba(11,11,16,0.12)]">
+          <div className="absolute -left-6 top-28 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_32px_rgba(11,11,16,0.12)]">
             <p className="text-2xl font-medium">8+ yrs</p>
             <p className="text-xs text-[var(--lh-muted)]">in SEO &amp; marketing</p>
           </div>
@@ -601,7 +622,7 @@ function Stats() {
           </p>
         </div>
         <Link href="/tools/" className="lh-btn-dark self-start">
-          Check my AI visibility
+          <Roll>Check my AI visibility</Roll>
         </Link>
       </div>
     </section>
@@ -727,7 +748,7 @@ function Process() {
                 <h3 className="mt-4 text-2xl font-medium tracking-tight">{p.title}</h3>
                 <p className="mt-3 leading-relaxed text-[var(--lh-muted)]">{p.body}</p>
                 <Link href="/contact/" className="lh-btn-dark mt-7">
-                  Start With a Free Audit
+                  <Roll>Start With a Free Audit</Roll>
                 </Link>
               </div>
             </FadeUp>
@@ -781,7 +802,7 @@ function Pricing() {
                   ))}
                 </ul>
                 <Link href="/contact/" className={`${featured ? "lh-btn-light" : "lh-btn-dark"} mt-8`}>
-                  Start a Project
+                  <Roll>Start a Project</Roll>
                 </Link>
               </div>
             </FadeUp>
@@ -832,7 +853,7 @@ function Faq() {
           </h2>
           <p className="mt-5 max-w-xs text-[var(--lh-muted)]">Still have questions? Ask us directly.</p>
           <Link href="/contact/" className="lh-btn-dark mt-7">
-            Contact Us
+            <Roll>Contact Us</Roll>
           </Link>
         </FadeUp>
         <div className="flex flex-col gap-3">
@@ -880,7 +901,7 @@ function FinalCta() {
           to win them back.
         </p>
         <Link href="/contact/" className="lh-btn-light mt-10">
-          Get My Free Audit
+          <Roll>Get My Free Audit</Roll>
         </Link>
       </FadeUp>
     </section>
@@ -897,11 +918,11 @@ function Footer() {
         </div>
         <div>
           <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Work inquiries</p>
-          <a href="mailto:ritik@boostwebdigital.com" className="mt-4 block text-sm hover:text-[var(--lh-brand)]">
-            ritik@boostwebdigital.com
+          <a href="mailto:ritik@boostwebdigital.com" className="lh-roll-host mt-4 block text-sm hover:text-[var(--lh-brand)]">
+            <Roll>ritik@boostwebdigital.com</Roll>
           </a>
-          <Link href="/contact/" className="mt-2 block text-sm hover:text-[var(--lh-brand)]">
-            Book a call
+          <Link href="/contact/" className="lh-roll-host mt-2 block text-sm hover:text-[var(--lh-brand)]">
+            <Roll>Book a call</Roll>
           </Link>
         </div>
         <div>
@@ -909,8 +930,8 @@ function Footer() {
           <ul className="mt-4 flex flex-col gap-2 text-sm">
             {[...NAV, { label: "Free Tools", href: "/tools/" }, { label: "FAQ", href: "/faq/" }].map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="hover:text-[var(--lh-brand)]">
-                  {n.label}
+                <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
+                  <Roll>{n.label}</Roll>
                 </Link>
               </li>
             ))}
@@ -926,8 +947,8 @@ function Footer() {
               { label: "Refund Policy", href: "/refund-policy/" },
             ].map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="hover:text-[var(--lh-brand)]">
-                  {n.label}
+                <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
+                  <Roll>{n.label}</Roll>
                 </Link>
               </li>
             ))}
