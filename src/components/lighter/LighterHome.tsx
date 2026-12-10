@@ -210,16 +210,27 @@ function Icon({ name, className = "h-5 w-5" }: { name: string; className?: strin
 // Sections
 // ---------------------------------------------------------------------------
 
-function Logo() {
+/** Full lockup. logo-light.svg = blue icon + black wordmark (light backgrounds). */
+function Logo({ className = "h-9 w-auto" }: { className?: string }) {
   return (
-    <Link href="/" className="flex items-center gap-2 text-[1.15rem] font-semibold tracking-tight text-[var(--lh-ink)]">
-      <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--lh-brand)] text-white">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
-          <path d="M5 17 12 6l7 11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      Boost Web Digital
+    <Link href="/" aria-label="Boost Web Digital home" className="flex items-center">
+      <Image src="/logo/logo-light.svg" alt="Boost Web Digital" width={973} height={330} unoptimized priority className={className} />
     </Link>
+  );
+}
+
+const MARK_PATH =
+  "M26.92,42.18v54.1s35.65,54.15,35.65,54.15h103.14s-17.81-27.06-17.81-27.06H62.8v-13.54h64.88c1.11,0,2.14.56,2.75,1.48l7.8,9.55v-12.17s-17.07-25.92-17.07-25.92H45.21v-13.54h55.75c1.11,0,2.14.56,2.75,1.48l7.71,9.41v-12.16s-16.98-25.79-16.98-25.79H26.92Z";
+
+/** Icon only. "brand" = blue tile + white E; "inverse" = white tile + blue E. */
+function BrandMark({ variant = "brand", className = "h-12 w-12" }: { variant?: "brand" | "inverse"; className?: string }) {
+  const tile = variant === "brand" ? "#2221ee" : "#ffffff";
+  const glyph = variant === "brand" ? "#ffffff" : "#2221ee";
+  return (
+    <svg viewBox="0 0 192.62 192.62" className={className} aria-hidden>
+      <rect width="192.62" height="192.62" rx="22" fill={tile} />
+      <path d={MARK_PATH} fill={glyph} />
+    </svg>
   );
 }
 
@@ -228,7 +239,9 @@ function Nav() {
   return (
     <header className="sticky top-0 z-40 px-4 pt-4">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between rounded-full px-2 py-1">
-        <Logo />
+        <div className="rounded-full bg-white/90 px-4 py-2 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] backdrop-blur">
+          <Logo className="h-7 w-auto" />
+        </div>
         <nav className="hidden rounded-full bg-white px-2 py-1.5 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] md:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="rounded-full px-4 py-1.5 text-sm text-[var(--lh-ink)] transition-colors hover:bg-[var(--lh-bg)]">
@@ -302,11 +315,17 @@ function HeroChip() {
 
 function Hero() {
   return (
-    <section className="lh-card lh-dots mx-auto max-w-[1200px] px-6 pb-20 pt-24 text-center sm:pt-28">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-10 h-48 w-48 -translate-x-1/2">
-        <span className="lh-ripple absolute inset-0 rounded-full border border-black/5" />
-        <span className="lh-ripple absolute inset-0 rounded-full border border-black/5 [animation-delay:2s]" />
-      </div>
+    <section className="lh-card lh-dots mx-auto max-w-[1200px] px-6 pb-20 pt-16 text-center sm:pt-20">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.9, ease: EASE }}
+        className="relative mx-auto mb-7 w-fit"
+      >
+        <span aria-hidden className="lh-ripple pointer-events-none absolute -inset-10 rounded-full border border-[#2221ee]/15" />
+        <span aria-hidden className="lh-ripple pointer-events-none absolute -inset-10 rounded-full border border-[#2221ee]/15 [animation-delay:2s]" />
+        <BrandMark className="relative h-14 w-14 drop-shadow-[0_12px_24px_rgba(34,33,238,0.35)]" />
+      </motion.div>
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
         <span className="lh-pill">SEO · AEO · GEO · Performance Marketing</span>
       </motion.div>
@@ -365,7 +384,7 @@ function Dashboard() {
         <div aria-hidden className="mx-auto h-6 w-[94%] rounded-t-3xl bg-white/60" />
         <div className="grid grid-cols-1 gap-3 rounded-t-3xl bg-[#f6f7fb] p-3 shadow-2xl sm:grid-cols-[170px_1fr]">
           <aside className="hidden flex-col gap-1 rounded-2xl bg-[#0b0b10] p-4 text-sm text-white/70 sm:flex">
-            <span className="mb-4 font-semibold text-white">Boost Web</span>
+            <Image src="/logo/logo-dark.svg" alt="" width={973} height={330} unoptimized className="mb-4 h-8 w-auto self-start" />
             {["Overview", "Rankings", "AI Citations", "Campaigns", "Reports"].map((m, i) => (
               <span key={m} className={i === 0 ? "rounded-lg bg-white/10 px-3 py-2 text-white" : "px-3 py-2"}>
                 {m}
@@ -425,7 +444,7 @@ function Dashboard() {
               <div className="flex flex-col gap-3">
                 <div className="lh-gradient rounded-2xl p-4 text-left text-white">
                   <p className="text-xs opacity-80">AI answer share</p>
-                  <p className="mt-6 text-2xl font-medium">ChatGPT · Gemini · Perplexity</p>
+                  <p className="mt-6 text-base font-medium leading-snug">ChatGPT · Gemini · Perplexity · AI Overviews</p>
                 </div>
                 <div className="rounded-2xl bg-white p-4 text-left">
                   <p className="text-xs text-[var(--lh-muted)]">Cost per lead</p>
@@ -817,6 +836,7 @@ function FinalCta() {
     <section className="lh-gradient relative mx-auto mt-4 max-w-[1200px] overflow-hidden rounded-[32px] px-6 py-24 text-center text-white sm:py-32">
       <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:18px_18px]" />
       <FadeUp className="relative">
+        <BrandMark variant="inverse" className="mx-auto mb-6 h-14 w-14 drop-shadow-[0_12px_30px_rgba(10,17,114,0.45)]" />
         <span className="inline-flex rounded-[10px] bg-white/15 px-3 py-1.5 text-sm backdrop-blur">Get Started</span>
         <h2 className="mx-auto mt-8 max-w-4xl text-[3rem] font-normal leading-[0.98] tracking-[-0.045em] sm:text-[5.5rem]">
           Ready to be the brand search recommends?
