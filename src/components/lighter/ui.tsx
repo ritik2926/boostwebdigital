@@ -1,0 +1,571 @@
+"use client";
+
+/**
+ * Shared light-theme building blocks for inner pages (services, about, etc.).
+ * Same look and motion as the homepage (LighterHome.tsx) and lighter.css.
+ */
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import "./lighter.css";
+import type { IconName, ServiceContent } from "@/content/services";
+
+export const EASE = [0.22, 0.61, 0.36, 1] as const;
+
+export const NAV = [
+  { label: "About", href: "/about/" },
+  { label: "Services", href: "/services/" },
+  { label: "Blog", href: "/blogs/" },
+  { label: "Pricing", href: "/pricing/" },
+];
+
+export const SERVICE_LINKS = [
+  { label: "Performance Marketing", href: "/services/performance-marketing/" },
+  { label: "SEO Services", href: "/services/seo/" },
+  { label: "Technical SEO", href: "/services/technical-seo/" },
+  { label: "AEO", href: "/services/answer-engine-optimization/" },
+  { label: "GEO", href: "/services/generative-engine-optimization/" },
+  { label: "Google Ads", href: "/services/google-ads/" },
+  { label: "Meta Ads", href: "/services/meta-ads/" },
+  { label: "Web Design", href: "/services/web-design/" },
+];
+
+export function FadeUp({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(6px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.9, ease: EASE, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Letter-roll hover text (see lighter.css .lh-roll). */
+export function Roll({ children }: { children: string }) {
+  return (
+    <>
+      <span className="sr-only">{children}</span>
+      <span aria-hidden className="lh-roll">
+        {Array.from(children).map((c, i) => (
+          <span key={i} className="lh-ch" data-c={c} style={{ "--i": i } as React.CSSProperties}>
+            {c}
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+export function Icon({ name, className = "h-5 w-5" }: { name: IconName | "check" | "plus" | "arrow"; className?: string }) {
+  const c = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      {name === "chart" && <path {...c} d="M4 19V9m6 10V5m6 14v-7m4 7H3" />}
+      {name === "search" && (
+        <>
+          <circle {...c} cx="11" cy="11" r="6" />
+          <path {...c} d="m20 20-4.2-4.2" />
+        </>
+      )}
+      {name === "bubble" && <path {...c} d="M5 5h14v10H9l-4 4V5z" />}
+      {name === "spark" && <path {...c} d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6" />}
+      {name === "gear" && (
+        <>
+          <circle {...c} cx="12" cy="12" r="3" />
+          <path {...c} d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+        </>
+      )}
+      {name === "layout" && (
+        <>
+          <rect {...c} x="3" y="4" width="18" height="16" rx="2" />
+          <path {...c} d="M3 9h18M9 9v11" />
+        </>
+      )}
+      {name === "target" && (
+        <>
+          <circle {...c} cx="12" cy="12" r="8" />
+          <circle {...c} cx="12" cy="12" r="3" />
+        </>
+      )}
+      {name === "users" && (
+        <>
+          <circle {...c} cx="9" cy="9" r="3" />
+          <path {...c} d="M3 19c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M21 19c0-2.4-1.6-4.2-4-4.8" />
+        </>
+      )}
+      {name === "link" && <path {...c} d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />}
+      {name === "doc" && <path {...c} d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />}
+      {name === "check" && <path {...c} d="m5 12 4.5 4.5L19 7" />}
+      {name === "plus" && <path {...c} d="M12 5v14M5 12h14" />}
+      {name === "arrow" && <path {...c} d="M7 17 17 7M8 7h9v9" />}
+    </svg>
+  );
+}
+
+const MARK_PATH =
+  "M26.92,42.18v54.1s35.65,54.15,35.65,54.15h103.14s-17.81-27.06-17.81-27.06H62.8v-13.54h64.88c1.11,0,2.14.56,2.75,1.48l7.8,9.55v-12.17s-17.07-25.92-17.07-25.92H45.21v-13.54h55.75c1.11,0,2.14.56,2.75,1.48l7.71,9.41v-12.16s-16.98-25.79-16.98-25.79H26.92Z";
+
+export function BrandMark({ variant = "brand", className = "h-12 w-12" }: { variant?: "brand" | "inverse"; className?: string }) {
+  const tile = variant === "brand" ? "#2221ee" : "#ffffff";
+  const glyph = variant === "brand" ? "#ffffff" : "#2221ee";
+  return (
+    <svg viewBox="0 0 192.62 192.62" className={className} aria-hidden>
+      <rect width="192.62" height="192.62" rx="22" fill={tile} />
+      <path d={MARK_PATH} fill={glyph} />
+    </svg>
+  );
+}
+
+export function Logo({ className = "h-9 w-auto" }: { className?: string }) {
+  return (
+    <Link href="/" aria-label="Boost Web Digital home" className="flex items-center">
+      <Image src="/logo/logo-light.svg" alt="Boost Web Digital" width={973} height={330} unoptimized priority className={className} />
+    </Link>
+  );
+}
+
+const PILL_SHADOW = "shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)]";
+
+export function Nav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 px-4 pt-4">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between px-2 py-1">
+        <div className={`rounded-full bg-white/90 px-3 py-1 backdrop-blur ${PILL_SHADOW}`}>
+          <Logo className="h-9 w-auto" />
+        </div>
+        <nav className={`hidden rounded-full bg-white px-2 py-1.5 md:flex ${PILL_SHADOW}`}>
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className="lh-roll-host rounded-full px-4 py-1.5 text-sm transition-colors hover:bg-[var(--lh-bg)]">
+              <Roll>{n.label}</Roll>
+            </Link>
+          ))}
+        </nav>
+        <Link href="/contact/" className="lh-btn-dark hidden md:inline-flex">
+          <Roll>Start a Project</Roll>
+        </Link>
+        <button
+          type="button"
+          aria-label="Open menu"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="grid h-10 w-10 place-items-center rounded-full bg-white shadow md:hidden"
+        >
+          <span className="block h-0.5 w-4 bg-[var(--lh-ink)] shadow-[0_5px_0_var(--lh-ink),0_-5px_0_var(--lh-ink)]" />
+        </button>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="mx-auto mt-2 flex max-w-[1200px] flex-col gap-1 rounded-3xl bg-white p-3 shadow-lg md:hidden"
+          >
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base">
+                {n.label}
+              </Link>
+            ))}
+            <Link href="/contact/" className="lh-btn-dark mt-1">
+              <Roll>Start a Project</Roll>
+            </Link>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+function FooterCol({ title, links }: { title: string; links: Array<{ label: string; href: string }> }) {
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">{title}</p>
+      <ul className="mt-4 flex flex-col gap-2 text-sm">
+        {links.map((n) => (
+          <li key={n.href}>
+            <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
+              <Roll>{n.label}</Roll>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="mx-auto max-w-[1200px] px-6 pb-10 pt-20">
+      <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <Logo className="-ml-3 h-14 w-auto" />
+          <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">
+            Boost Web Digital is a performance marketing and SEO agency offering SEO, AEO, GEO, Google Ads and Meta Ads management
+            for growing brands.
+          </p>
+          <a href="mailto:ritik@boostwebdigital.com" className="lh-roll-host mt-4 block text-sm hover:text-[var(--lh-brand)]">
+            <Roll>ritik@boostwebdigital.com</Roll>
+          </a>
+        </div>
+        <FooterCol title="Services" links={SERVICE_LINKS} />
+        <FooterCol title="Company" links={[...NAV, { label: "Contact", href: "/contact/" }, { label: "Free Tools", href: "/tools/" }, { label: "FAQ", href: "/faq/" }]} />
+        <FooterCol
+          title="Legal"
+          links={[
+            { label: "Privacy Policy", href: "/privacy/" },
+            { label: "Terms", href: "/terms/" },
+            { label: "Cookie Policy", href: "/cookie-policy/" },
+            { label: "Refund Policy", href: "/refund-policy/" },
+          ]}
+        />
+      </div>
+      <div className="mt-16 flex flex-col justify-between gap-4 border-t border-[var(--lh-line)] pt-6 text-xs text-[var(--lh-muted)] sm:flex-row">
+        <p>© {new Date().getFullYear()} Boost Web Digital. All rights reserved.</p>
+        <a href="#top" className="hover:text-[var(--lh-ink)]">
+          Back to top ↑
+        </a>
+      </div>
+    </footer>
+  );
+}
+
+/** Page wrapper: light background, nav, main, footer. */
+export function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div id="top" className="lh-root font-sans">
+      <Nav />
+      <main className="px-3 pt-4 sm:px-4">{children}</main>
+      <Footer />
+    </div>
+  );
+}
+
+export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) {
+  return (
+    <nav aria-label="Breadcrumb" className="text-xs text-[var(--lh-muted)]">
+      <ol className="flex flex-wrap items-center justify-center gap-1.5">
+        {items.map((it, i) => (
+          <li key={it.label} className="flex items-center gap-1.5">
+            {it.href ? (
+              <Link href={it.href} className="hover:text-[var(--lh-ink)]">
+                {it.label}
+              </Link>
+            ) : (
+              <span aria-current="page" className="text-[var(--lh-ink)]">
+                {it.label}
+              </span>
+            )}
+            {i < items.length - 1 && <span aria-hidden>/</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function PageHero({
+  eyebrow,
+  title,
+  sub,
+  crumbs,
+  primary = { label: "Get a Free Growth Audit", href: "/contact/" },
+  secondary = { label: "See Pricing", href: "/pricing/" },
+}: {
+  eyebrow: string;
+  title: string;
+  sub: string;
+  crumbs?: Array<{ label: string; href?: string }>;
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string } | null;
+}) {
+  return (
+    <section className="lh-card lh-dots mx-auto max-w-[1200px] px-6 pb-20 pt-14 text-center sm:pt-16">
+      {crumbs && <Breadcrumbs items={crumbs} />}
+      <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: EASE }} className="relative mx-auto mb-6 mt-8 w-fit">
+        <span aria-hidden className="lh-ripple pointer-events-none absolute -inset-8 rounded-full border border-[#2221ee]/15" />
+        <BrandMark className="relative h-12 w-12 drop-shadow-[0_12px_24px_rgba(34,33,238,0.35)]" />
+      </motion.div>
+      <span className="lh-pill">{eyebrow}</span>
+      <motion.h1
+        initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 1, ease: EASE, delay: 0.1 }}
+        className="lh-gradient-text mx-auto mt-7 max-w-4xl text-[2.6rem] font-normal leading-[1.02] tracking-[-0.045em] sm:text-[4.2rem] lg:text-[5rem]"
+      >
+        {title}
+      </motion.h1>
+      <motion.p
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.25 }}
+        className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-[var(--lh-muted)] sm:text-lg"
+      >
+        {sub}
+      </motion.p>
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.38 }}
+        className="mt-10 flex flex-wrap items-center justify-center gap-3"
+      >
+        {secondary && (
+          <Link href={secondary.href} className="lh-btn-light">
+            <Roll>{secondary.label}</Roll>
+          </Link>
+        )}
+        <Link href={primary.href} className="lh-btn-dark">
+          <Roll>{primary.label}</Roll>
+        </Link>
+      </motion.div>
+    </section>
+  );
+}
+
+export function FaqList({ faqs, title = "Frequently asked questions" }: { faqs: Array<{ q: string; a: string }>; title?: string }) {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+        <FadeUp>
+          <span className="lh-pill">FAQs</span>
+          <h2 className="mt-6 text-[2.4rem] leading-[1.04] tracking-[-0.045em] sm:text-[3.2rem]">{title}</h2>
+          <p className="mt-5 max-w-xs text-[var(--lh-muted)]">Still have questions? Ask us directly.</p>
+          <Link href="/contact/" className="lh-btn-dark mt-7">
+            <Roll>Contact Us</Roll>
+          </Link>
+        </FadeUp>
+        <div className="flex flex-col gap-3">
+          {faqs.map((f, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={f.q} className="rounded-[20px] bg-[var(--lh-bg)]">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left text-lg tracking-tight"
+                  >
+                    {f.q}
+                    <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.3 }} className="shrink-0">
+                      <Icon name="plus" />
+                    </motion.span>
+                  </button>
+                </h3>
+                <motion.div initial={false} animate={{ height: isOpen ? "auto" : 0 }} transition={{ duration: 0.4, ease: EASE }} className="overflow-hidden">
+                  <p className="px-6 pb-6 leading-relaxed text-[var(--lh-muted)]">{f.a}</p>
+                </motion.div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function CtaBand({
+  title = "Ready to grow with SEO, AEO and paid ads?",
+  sub = "Book a free growth audit. We'll show you where you're losing traffic, AI citations and leads — and exactly how to win them back.",
+  button = "Get My Free Audit",
+}: {
+  title?: string;
+  sub?: string;
+  button?: string;
+}) {
+  return (
+    <section className="lh-gradient relative mx-auto mt-4 max-w-[1200px] overflow-hidden rounded-[32px] px-6 py-24 text-center text-white sm:py-28">
+      <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:18px_18px]" />
+      <FadeUp className="relative">
+        <BrandMark variant="inverse" className="mx-auto mb-6 h-14 w-14" />
+        <h2 className="mx-auto max-w-4xl text-[2.6rem] font-normal leading-[1] tracking-[-0.045em] sm:text-[4.6rem]">{title}</h2>
+        <p className="mx-auto mt-6 max-w-lg text-white/80">{sub}</p>
+        <Link href="/contact/" className="lh-btn-light mt-10">
+          <Roll>{button}</Roll>
+        </Link>
+      </FadeUp>
+    </section>
+  );
+}
+
+export function ServiceCard({ s, delay = 0 }: { s: Pick<ServiceContent, "slug" | "short" | "card" | "icon">; delay?: number }) {
+  return (
+    <FadeUp delay={delay}>
+      <Link
+        href={`/services/${s.slug}/`}
+        className="group relative flex h-full flex-col overflow-hidden rounded-[24px] bg-[var(--lh-bg)] p-7 transition-colors duration-500 hover:bg-[#0b0b10] hover:text-white"
+      >
+        <div aria-hidden className="lh-gradient absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-70" />
+        <span className="relative grid h-11 w-11 place-items-center rounded-xl bg-white text-[var(--lh-brand)] shadow-sm">
+          <Icon name={s.icon} />
+        </span>
+        <h3 className="relative mt-10 text-xl font-medium tracking-tight">{s.short}</h3>
+        <p className="relative mt-3 flex-1 text-sm leading-relaxed text-[var(--lh-muted)] group-hover:text-white/75">{s.card}</p>
+        <span className="relative mt-6 inline-flex items-center gap-1.5 text-sm font-medium">
+          Learn more <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </span>
+      </Link>
+    </FadeUp>
+  );
+}
+
+export function SectionHead({ pill, title, sub, center = false }: { pill: string; title: string; sub?: string; center?: boolean }) {
+  return (
+    <FadeUp className={center ? "text-center" : undefined}>
+      <span className="lh-pill">{pill}</span>
+      <h2 className={`mt-6 max-w-3xl text-[2.2rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3.2rem] ${center ? "mx-auto" : ""}`}>{title}</h2>
+      {sub && <p className={`mt-5 max-w-2xl text-[var(--lh-muted)] ${center ? "mx-auto" : ""}`}>{sub}</p>}
+    </FadeUp>
+  );
+}
+
+/** Full service page body (everything between Nav and Footer). */
+export function ServiceView({ s, related }: { s: ServiceContent; related: ServiceContent[] }) {
+  return (
+    <>
+      <PageHero
+        eyebrow={s.eyebrow}
+        title={s.name}
+        sub={s.heroSub}
+        crumbs={[{ label: "Home", href: "/" }, { label: "Services", href: "/services/" }, { label: s.short }]}
+      />
+
+      {/* What is */}
+      <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-16 sm:py-24">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <FadeUp>
+            <span className="lh-pill">Overview</span>
+            <h2 className="mt-6 text-[2.2rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3.2rem]">{s.whatIs.title}</h2>
+            <div className="mt-6 space-y-4 text-[var(--lh-muted)] sm:text-lg">
+              {s.whatIs.paragraphs.map((p) => (
+                <p key={p.slice(0, 24)}>{p}</p>
+              ))}
+            </div>
+          </FadeUp>
+          <FadeUp delay={0.12}>
+            <div className="lh-gradient relative overflow-hidden rounded-[28px] p-7 text-white">
+              <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:18px_18px]" />
+              <BrandMark variant="inverse" className="relative h-11 w-11" />
+              <p className="relative mt-8 text-sm text-white/80">What you get</p>
+              <ul className="relative mt-3 flex flex-col gap-2.5">
+                {s.whatIs.outcomes.map((o) => (
+                  <li key={o} className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
+                    <Icon name="check" className="h-4 w-4 shrink-0" />
+                    {o}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </FadeUp>
+        </div>
+      </section>
+
+      {/* Why */}
+      <section className="relative mx-auto mt-4 max-w-[1200px] overflow-hidden rounded-[32px] bg-[#0b0b10] px-6 py-20 text-white sm:px-12 sm:py-24">
+        <div aria-hidden className="lh-gradient absolute -bottom-40 -right-40 h-96 w-96 rounded-full opacity-40 blur-3xl" />
+        <FadeUp className="relative">
+          <span className="inline-flex rounded-[10px] bg-white/10 px-3 py-1.5 text-sm">Why it matters</span>
+          <h2 className="mt-6 max-w-3xl text-[2.2rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3.2rem]">{s.why.title}</h2>
+        </FadeUp>
+        <div className="relative mt-12 grid gap-4 md:grid-cols-3">
+          {s.why.points.map((p, i) => (
+            <FadeUp key={p.title} delay={i * 0.08}>
+              <div className="h-full rounded-[24px] bg-white/[0.06] p-7 ring-1 ring-white/10">
+                <span className="text-sm text-white/40">0{i + 1}</span>
+                <h3 className="mt-6 text-xl font-medium tracking-tight">{p.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-white/65">{p.body}</p>
+              </div>
+            </FadeUp>
+          ))}
+        </div>
+      </section>
+
+      {/* Included */}
+      <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+        <SectionHead pill="What's included" title={s.included.title} center />
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {s.included.items.map((it, i) => (
+            <FadeUp key={it.title} delay={(i % 3) * 0.08}>
+              <div className="group relative h-full overflow-hidden rounded-[24px] bg-[var(--lh-bg)] p-7 transition-colors duration-500 hover:bg-[#0b0b10] hover:text-white">
+                <div aria-hidden className="lh-gradient absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-70" />
+                <span className="relative grid h-11 w-11 place-items-center rounded-xl bg-white text-[var(--lh-brand)] shadow-sm">
+                  <Icon name={it.icon} />
+                </span>
+                <h3 className="relative mt-8 text-xl font-medium tracking-tight">{it.title}</h3>
+                <p className="relative mt-3 text-sm leading-relaxed text-[var(--lh-muted)] group-hover:text-white/75">{it.body}</p>
+              </div>
+            </FadeUp>
+          ))}
+        </div>
+      </section>
+
+      {/* Process */}
+      <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <span className="lh-pill">Process</span>
+            <h2 className="mt-6 text-[2.4rem] font-normal leading-[1.02] tracking-[-0.045em] sm:text-[3.6rem]">
+              How we deliver
+              <br />
+              <span className="text-[#9a9aa4]">{s.short.toLowerCase()}</span>
+            </h2>
+          </div>
+          <div className="flex flex-col gap-4">
+            {s.process.map((p, i) => (
+              <FadeUp key={p.title}>
+                <div className="rounded-[24px] bg-[var(--lh-bg)] p-7 sm:p-9">
+                  <span className="text-sm text-[var(--lh-muted)]">Step 0{i + 1}</span>
+                  <h3 className="mt-4 text-2xl font-medium tracking-tight">{p.title}</h3>
+                  <p className="mt-3 leading-relaxed text-[var(--lh-muted)]">{p.body}</p>
+                </div>
+              </FadeUp>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing nudge */}
+      <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-16 sm:px-12">
+        <FadeUp className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+          <div>
+            <span className="lh-pill">Pricing</span>
+            <h2 className="mt-5 max-w-xl text-[2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">Simple monthly plans. No lock-in contracts.</h2>
+            <p className="mt-4 max-w-lg text-[var(--lh-muted)]">
+              {s.short} is available on its own or as part of a combined plan. No setup fee, and you can cancel any month.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/pricing/" className="lh-btn-light">
+              <Roll>View Pricing</Roll>
+            </Link>
+            <Link href="/contact/" className="lh-btn-dark">
+              <Roll>Get a Free Audit</Roll>
+            </Link>
+          </div>
+        </FadeUp>
+      </section>
+
+      <FaqList faqs={s.faqs} title={`${s.short} questions, answered`} />
+
+      {/* Related */}
+      <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12">
+        <SectionHead pill="Related services" title="Services that work well together" />
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {related.map((r, i) => (
+            <ServiceCard key={r.slug} s={r} delay={i * 0.06} />
+          ))}
+        </div>
+      </section>
+
+      <CtaBand />
+    </>
+  );
+}
