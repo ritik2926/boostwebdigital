@@ -34,63 +34,63 @@ const EASE = [0.22, 0.61, 0.36, 1] as const;
 const SERVICES = [
   {
     title: "Performance Marketing",
-    tag: "Spend. Return.",
-    body: "Google Ads and Meta Ads built around cost per lead and ROAS, with tracking set up properly so every rupee or dollar is accounted for.",
+    tag: "Google Ads · Meta Ads",
+    body: "Paid search and paid social campaigns managed against cost per lead, ROAS and revenue — not clicks. We set up conversion tracking properly first, so every rupee or dollar of ad spend is accountable.",
     icon: "chart",
   },
   {
-    title: "Search Engine Optimisation",
-    tag: "Rank. Grow.",
-    body: "Technical fixes, keyword strategy, content and links that compound into steady organic traffic and leads.",
+    title: "SEO Services",
+    tag: "Rank higher on Google",
+    body: "Keyword research, on-page SEO, content strategy and link building that grow organic traffic month after month. Built around the searches your buyers actually make, not vanity keywords.",
     icon: "search",
   },
   {
-    title: "Answer Engine Optimisation",
-    tag: "Answer. Win.",
-    body: "Content structured so Google's AI Overviews, featured snippets and voice assistants quote you as the answer.",
+    title: "Answer Engine Optimization (AEO)",
+    tag: "Win the direct answer",
+    body: "We structure your content, FAQs and schema markup so Google AI Overviews, featured snippets and voice assistants quote your brand as the answer to your customers' questions.",
     icon: "bubble",
   },
   {
-    title: "Generative Engine Optimisation",
-    tag: "Cited. Chosen.",
-    body: "Entity, schema and third-party mention work that gets your brand recommended by ChatGPT, Perplexity and Gemini.",
+    title: "Generative Engine Optimization (GEO)",
+    tag: "Get cited by AI",
+    body: "Entity consistency, structured data and third-party mentions that get your brand recommended by ChatGPT, Perplexity and Gemini — measured with a monthly AI visibility scan.",
     icon: "spark",
   },
   {
     title: "Technical SEO",
-    tag: "Fast. Crawlable.",
-    body: "Core Web Vitals, structured data, indexing and site architecture — the foundation search engines and AI read first.",
+    tag: "Fast, crawlable, indexable",
+    body: "Site audits, Core Web Vitals, crawl and index fixes, site architecture and schema — the technical foundation that search engines and AI models read before they rank or cite you.",
     icon: "gear",
   },
   {
-    title: "Web Design & Automation",
-    tag: "Convert. Scale.",
-    body: "Conversion-focused websites and marketing automations that turn the traffic you earn into booked calls.",
+    title: "Web Design & Marketing Automation",
+    tag: "Turn traffic into leads",
+    body: "Fast, conversion-focused websites and automated lead follow-up, so the traffic your SEO and ads generate becomes booked calls instead of bounced visits.",
     icon: "layout",
   },
 ] as const;
 
 const STATS = [
   { value: "8", suffix: "+", label: "Years in SEO & marketing" },
-  { value: "4", suffix: "", label: "Search surfaces we optimise for: Google, ChatGPT, Perplexity, Gemini" },
+  { value: "4", suffix: "", label: "Search surfaces we optimize for: Google, ChatGPT, Perplexity and Gemini" },
   { value: "0", suffix: "", label: "Lock-in contracts. Month to month, always" },
   { value: "1", suffix: "", label: "Point of contact — the founder" },
 ];
 
-const INDUSTRIES = ["E-commerce", "SaaS", "Education", "Healthcare", "Local Business", "D2C Brands", "Real Estate", "Professional Services"];
+const INDUSTRIES = ["E-commerce & D2C", "SaaS & Tech", "Education", "Healthcare", "Local Businesses", "Real Estate", "Professional Services", "Startups"];
 
 const PROCESS = [
   {
-    title: "Audit your search and ad presence.",
-    body: "We look at where you rank, where AI engines mention you (or your competitors instead), and how your ad accounts and tracking are set up. You get a clear list of what's holding growth back.",
+    title: "Audit your search, AI and ad visibility.",
+    body: "We run a full SEO audit, check where ChatGPT, Perplexity and Google AI Overviews mention you — or your competitors instead — and review your ad accounts and conversion tracking. You get a clear, prioritized list of what is holding growth back.",
   },
   {
-    title: "Build the plan and fix the foundations.",
-    body: "Technical SEO, schema, content structure and campaign setup come first, so every channel we grow afterwards is built on something solid.",
+    title: "Build the strategy and fix the foundations.",
+    body: "Technical SEO fixes, schema markup, keyword and content strategy, and campaign structure come first, so every channel we scale afterwards is built on a solid, measurable base.",
   },
   {
     title: "Grow, measure and scale what works.",
-    body: "Monthly content, link and mention building, and ad optimisation — reported against leads and revenue, so you always know what's working and where the budget should go next.",
+    body: "Monthly content, link and brand-mention building, AEO and GEO optimization, and ongoing Google Ads and Meta Ads management — reported against leads and revenue, so you always know where your budget should go next.",
   },
 ];
 
@@ -161,16 +161,23 @@ function ScrollWord({ word, progress, range }: { word: string; progress: MotionV
 }
 
 /** Words brighten one by one as the block scrolls through the viewport. */
-function ScrollText({ text, className }: { text: string; className?: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+function ScrollText({ text, className, as = "p" }: { text: string; className?: string; as?: "p" | "h2" }) {
+  const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });
   const words = text.split(" ");
+  const children = words.map((w, i) => (
+    <ScrollWord key={`${w}-${i}`} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />
+  ));
   return (
-    <p ref={ref} className={className}>
-      {words.map((w, i) => (
-        <ScrollWord key={`${w}-${i}`} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />
-      ))}
-    </p>
+    as === "h2" ? (
+      <h2 ref={ref as React.RefObject<HTMLHeadingElement>} className={className}>
+        {children}
+      </h2>
+    ) : (
+      <p ref={ref as React.RefObject<HTMLParagraphElement>} className={className}>
+        {children}
+      </p>
+    )
   );
 }
 
@@ -239,8 +246,8 @@ function Nav() {
   return (
     <header className="sticky top-0 z-40 px-4 pt-4">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between rounded-full px-2 py-1">
-        <div className="rounded-full bg-white/90 px-4 py-2 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] backdrop-blur">
-          <Logo className="h-7 w-auto" />
+        <div className="rounded-full bg-white/90 px-3 py-1 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] backdrop-blur">
+          <Logo className="h-9 w-auto" />
         </div>
         <nav className="hidden rounded-full bg-white px-2 py-1.5 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] md:flex">
           {NAV.map((n) => (
@@ -296,7 +303,7 @@ function HeroChip() {
     return () => clearInterval(t);
   }, [reduce]);
   return (
-    <span className="relative mx-2 inline-flex h-[0.8em] w-[2.6em] translate-y-[0.05em] items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#c7d2ff,#ffffff,#a7f0f7)] align-middle shadow-[inset_0_0_0_1px_rgba(11,11,16,0.08),0_10px_30px_rgba(43,70,224,0.25)]">
+    <span className="relative mx-3 inline-flex h-[1.3em] w-[4.4em] -translate-y-[0.05em] items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#c7d2ff,#ffffff,#a7f0f7)] align-middle shadow-[inset_0_0_0_1px_rgba(11,11,16,0.08),0_10px_30px_rgba(43,70,224,0.25)]">
       <AnimatePresence mode="wait">
         <motion.span
           key={HERO_CHIPS[i]}
@@ -304,7 +311,7 @@ function HeroChip() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "-100%", opacity: 0 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="text-[0.22em] font-semibold tracking-normal text-[var(--lh-brand)]"
+          className="text-[0.5em] font-semibold tracking-normal text-[var(--lh-brand)]"
         >
           {HERO_CHIPS[i]}
         </motion.span>
@@ -335,20 +342,29 @@ function Hero() {
         transition={{ duration: 1, ease: EASE, delay: 0.1 }}
         className="mx-auto mt-8 max-w-5xl text-[3rem] font-normal leading-[0.98] tracking-[-0.045em] sm:text-[5rem] lg:text-[6.4rem]"
       >
-        <span className="lh-gradient-text">Get found</span>
-        <HeroChip />
-        <span className="lh-gradient-text">on</span>
+        <span className="lh-gradient-text">SEO &amp; Performance</span>
         <br />
-        <span className="lh-gradient-text">search &amp; AI</span>
+        <span className="lh-gradient-text">Marketing Agency</span>
       </motion.h1>
+      <motion.p
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
+        className="mt-6 text-[1.6rem] tracking-[-0.03em] text-[var(--lh-ink)] sm:text-[2.4rem]"
+      >
+        Get found on
+        <HeroChip />
+        and chosen.
+      </motion.p>
       <motion.p
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, ease: EASE, delay: 0.3 }}
         className="mx-auto mt-8 max-w-xl text-base leading-relaxed text-[var(--lh-muted)] sm:text-lg"
       >
-        Boost Web Digital combines SEO, AEO, GEO and paid ads so your brand ranks on Google, gets recommended by AI, and turns
-        that attention into leads.
+        Boost Web Digital is a performance marketing and SEO agency. We combine search engine optimization, answer engine
+        optimization (AEO), generative engine optimization (GEO) and Google &amp; Meta Ads to grow your traffic, AI visibility
+        and qualified leads.
       </motion.p>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -356,11 +372,11 @@ function Hero() {
         transition={{ duration: 0.9, ease: EASE, delay: 0.42 }}
         className="mt-10 flex flex-wrap items-center justify-center gap-3"
       >
-        <Link href="/pricing/" className="lh-btn-light">
-          Pricing Plans
+        <Link href="/tools/" className="lh-btn-light">
+          Free AI Visibility Check
         </Link>
         <Link href="/contact/" className="lh-btn-dark">
-          Start a Project
+          Get a Free Growth Audit
         </Link>
       </motion.div>
     </section>
@@ -468,22 +484,37 @@ function About() {
       <div className="mt-8 grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
         <div>
           <ScrollText
-            text="Boost Web Digital is a search-first growth agency that helps brands get found, cited and chosen."
+            as="h2"
+            text="A search-first digital marketing agency that helps brands get found on Google, cited by AI and chosen by customers."
             className="text-[2.1rem] font-normal leading-[1.08] tracking-[-0.035em] sm:text-[3.2rem]"
           />
           <FadeUp className="mt-12 max-w-md" delay={0.1}>
-            <p className="text-xl tracking-tight">Built for how people search now</p>
+            <h3 className="text-xl tracking-tight">Built for how people search in 2026</h3>
             <p className="mt-3 text-[var(--lh-muted)]">
-              Your customers find you on Google, in AI answers and in their social feeds. We connect SEO, AEO, GEO and paid
-              media into one plan, so every channel feeds the others instead of competing for budget.
+              Your customers compare options on Google, ask ChatGPT for recommendations and see your ads in their feeds. Most
+              agencies treat SEO, AI search and paid media as separate projects. We run them as one growth plan, so every
+              channel feeds the others instead of competing for budget.
             </p>
           </FadeUp>
         </div>
         <FadeUp className="relative mx-auto w-full max-w-sm" delay={0.15}>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[var(--lh-bg)]">
-            <Image src="/images/ritik-malhotra.webp" alt="Ritik Malhotra, founder of Boost Web Digital" fill sizes="(max-width: 1024px) 90vw, 380px" className="object-cover" />
+          <div className="lh-gradient relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[28px] p-7 text-white">
+            <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:18px_18px]" />
+            <BrandMark variant="inverse" className="relative h-12 w-12" />
+            <ul className="relative flex flex-col gap-3">
+              {[
+                { k: "Ranked", v: "on Google search" },
+                { k: "Cited", v: "by ChatGPT, Gemini & Perplexity" },
+                { k: "Chosen", v: "through Google & Meta Ads" },
+              ].map((row) => (
+                <li key={row.k} className="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
+                  <p className="text-lg font-medium">{row.k}</p>
+                  <p className="text-sm text-white/80">{row.v}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="absolute -left-6 bottom-8 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_32px_rgba(11,11,16,0.12)]">
+          <div className="absolute -left-6 bottom-24 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_32px_rgba(11,11,16,0.12)]">
             <p className="text-2xl font-medium">8+ yrs</p>
             <p className="text-xs text-[var(--lh-muted)]">in SEO &amp; marketing</p>
           </div>
@@ -497,7 +528,7 @@ function About() {
   );
 }
 
-const MARQUEE = ["Performance Marketing", "SEO", "AEO", "GEO", "Technical SEO", "Google Ads", "Meta Ads"];
+const MARQUEE = ["Performance Marketing", "SEO", "AEO", "GEO", "Technical SEO", "Google Ads", "Meta Ads", "AI Search Visibility"];
 
 function Marquee() {
   const row = (hidden?: boolean) => (
@@ -532,7 +563,7 @@ function Stats() {
   return (
     <section className="mx-auto mt-4 grid max-w-[1200px] gap-4 md:grid-cols-2">
       <div className="relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#03030a_0%,#0a1172_45%,#2b46e0_75%,#8fe9f4_100%)] p-8 text-white sm:p-10">
-        <p className="max-w-[12rem] text-white/60">Why brands work with us</p>
+        <h2 className="max-w-[14rem] text-white/60">Why brands choose Boost Web Digital</h2>
         <AnimatePresence mode="wait">
           <motion.div
             key={s.label}
@@ -561,11 +592,12 @@ function Stats() {
         </div>
       </div>
       <div className="lh-card lh-dots flex min-h-[420px] flex-col justify-between p-8 sm:p-10">
-        <p className="text-[var(--lh-muted)]">Free tool</p>
+        <p className="text-[var(--lh-muted)]">Free AI visibility checker</p>
         <div>
-          <p className="text-[2.2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.8rem]">Does ChatGPT recommend your brand?</p>
+          <h2 className="text-[2.2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.8rem]">Does ChatGPT recommend your brand?</h2>
           <p className="mt-4 max-w-sm text-[var(--lh-muted)]">
-            Run our AI Visibility Checker and see how often AI engines name you — and who they name instead.
+            Run our free AI Visibility Checker to see how often ChatGPT, Perplexity and Gemini mention your brand — and which
+            competitors they recommend instead.
           </p>
         </div>
         <Link href="/tools/" className="lh-btn-dark self-start">
@@ -576,7 +608,7 @@ function Stats() {
   );
 }
 
-const SERVICE_TABS = ["Find", "Cite", "Convert"] as const;
+const SERVICE_TABS = ["Rank", "Get cited", "Convert"] as const;
 
 function Services() {
   return (
@@ -584,8 +616,12 @@ function Services() {
       <FadeUp className="text-center">
         <span className="lh-pill">Our Services</span>
         <h2 className="mx-auto mt-6 max-w-3xl text-[2.4rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3.6rem]">
-          Marketing built to rank, get cited and convert
+          SEO, AEO, GEO &amp; performance marketing services
         </h2>
+        <p className="mx-auto mt-5 max-w-2xl text-[var(--lh-muted)]">
+          One team for every way customers find you: Google search, AI answers and paid ads. Pick a single service or combine
+          them into a full-funnel growth plan.
+        </p>
         <div className="mt-6 flex justify-center gap-2">
           {SERVICE_TABS.map((t) => (
             <span key={t} className="rounded-lg bg-[var(--lh-bg)] px-3 py-1.5 text-xs text-[var(--lh-muted)]">
@@ -620,7 +656,7 @@ function Mission() {
         <span className="lh-pill">Our Mission</span>
       </FadeUp>
       <ScrollText
-        text="We combine search data with AI tools and performance media to make your brand the answer customers find first."
+        text="We combine search data, AI tools and performance media to make your brand the answer customers find first — on Google, in AI search and in their feeds."
         className="mx-auto mt-10 max-w-4xl text-[2.2rem] font-normal leading-[1.1] tracking-[-0.04em] sm:text-[3.6rem]"
       />
     </section>
@@ -633,7 +669,7 @@ function Industries() {
       <FadeUp className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <span className="lh-pill">Industries</span>
-          <h2 className="mt-5 max-w-md text-[2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">Search growth for every kind of business.</h2>
+          <h2 className="mt-5 max-w-md text-[2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">Digital marketing for growing businesses in every industry.</h2>
         </div>
         <div className="flex max-w-xl flex-wrap gap-2">
           {INDUSTRIES.map((ind) => (
@@ -654,13 +690,11 @@ function Founder() {
       <FadeUp className="relative max-w-3xl">
         <p className="text-sm text-white/50">Our Founder</p>
         <blockquote className="mt-6 text-[1.9rem] leading-[1.15] tracking-[-0.03em] sm:text-[2.8rem]">
-          &ldquo;When someone asks Google or ChatGPT for the best option, your brand should be the answer. Everything we do
-          works back from that.&rdquo;
+          &ldquo;When someone asks Google or ChatGPT for the best option in your category, your brand should be the answer.
+          Every SEO, AEO and ad campaign we run works back from that.&rdquo;
         </blockquote>
         <div className="mt-10 flex items-center gap-4">
-          <div className="relative h-12 w-12 overflow-hidden rounded-full bg-white/10">
-            <Image src="/images/ritik-malhotra.webp" alt="" fill sizes="48px" className="object-cover" />
-          </div>
+          <BrandMark className="h-12 w-12" />
           <div>
             <p className="font-medium">Ritik Malhotra</p>
             <p className="text-sm text-white/50">Founder, Boost Web Digital</p>
@@ -678,7 +712,7 @@ function Process() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <span className="lh-pill">Process</span>
           <h2 className="mt-6 text-[2.6rem] font-normal leading-[1.02] tracking-[-0.045em] sm:text-[4rem]">
-            Process is
+            Our process,
             <br />
             <span className="text-[#9a9aa4]">driven by</span>
             <br />
@@ -693,7 +727,7 @@ function Process() {
                 <h3 className="mt-4 text-2xl font-medium tracking-tight">{p.title}</h3>
                 <p className="mt-3 leading-relaxed text-[var(--lh-muted)]">{p.body}</p>
                 <Link href="/contact/" className="lh-btn-dark mt-7">
-                  Work With Us Now
+                  Start With a Free Audit
                 </Link>
               </div>
             </FadeUp>
@@ -710,8 +744,8 @@ function Pricing() {
     <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
       <FadeUp className="text-center">
         <span className="lh-pill">Pricing Plans</span>
-        <h2 className="mx-auto mt-6 max-w-2xl text-[2.4rem] leading-[1.05] tracking-[-0.04em] sm:text-[3.4rem]">Flexible plans for every growth stage.</h2>
-        <p className="mx-auto mt-4 max-w-lg text-[var(--lh-muted)]">Month to month, no setup fee. Ad spend is paid directly to Google or Meta.</p>
+        <h2 className="mx-auto mt-6 max-w-2xl text-[2.4rem] leading-[1.05] tracking-[-0.04em] sm:text-[3.4rem]">SEO &amp; performance marketing pricing</h2>
+        <p className="mx-auto mt-4 max-w-lg text-[var(--lh-muted)]">Flexible monthly plans for every growth stage. No lock-in contracts, no setup fee, and ad spend is paid directly to Google or Meta — never marked up.</p>
         <div className="mt-8 inline-flex items-center gap-1 rounded-full bg-white p-1 shadow-[0_0_0_1px_rgba(11,11,16,0.08)]">
           {[false, true].map((y) => (
             <button
@@ -839,13 +873,14 @@ function FinalCta() {
         <BrandMark variant="inverse" className="mx-auto mb-6 h-14 w-14 drop-shadow-[0_12px_30px_rgba(10,17,114,0.45)]" />
         <span className="inline-flex rounded-[10px] bg-white/15 px-3 py-1.5 text-sm backdrop-blur">Get Started</span>
         <h2 className="mx-auto mt-8 max-w-4xl text-[3rem] font-normal leading-[0.98] tracking-[-0.045em] sm:text-[5.5rem]">
-          Ready to be the brand search recommends?
+          Ready to grow with SEO, AEO and paid ads?
         </h2>
         <p className="mx-auto mt-6 max-w-lg text-white/80">
-          Tell us about your business and we&apos;ll show you exactly where your search and ad growth is being lost.
+          Book a free growth audit. We&apos;ll show you where you&apos;re losing traffic, AI citations and leads — and exactly how
+          to win them back.
         </p>
         <Link href="/contact/" className="lh-btn-light mt-10">
-          Start a Project
+          Get My Free Audit
         </Link>
       </FadeUp>
     </section>
@@ -857,8 +892,8 @@ function Footer() {
     <footer className="mx-auto max-w-[1200px] px-6 pb-10 pt-20">
       <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Logo />
-          <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">Performance marketing, SEO, AEO and GEO for brands that want to be found and chosen.</p>
+          <Logo className="-ml-3 h-14 w-auto" />
+          <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">Boost Web Digital is a performance marketing and SEO agency offering SEO, AEO, GEO, Google Ads and Meta Ads management for growing brands.</p>
         </div>
         <div>
           <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Work inquiries</p>
