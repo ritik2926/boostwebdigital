@@ -1,0 +1,129 @@
+/*
+  Light "Lighter-style" homepage (2026-12-10 redesign branch).
+  Scoped under .lh-root so nothing here leaks into the older dark pages
+  that still use globals.css as-is.
+*/
+/* Inside @layer components so Tailwind utilities (hidden, md:inline-flex…) still win. */
+@layer components {
+  .lh-root {
+    --lh-bg: #f1f1f3;
+    --lh-card: #ffffff;
+    --lh-ink: #0b0b10;
+    --lh-muted: #6c6c78;
+    --lh-line: rgba(11, 11, 16, 0.08);
+    --lh-brand: #1627c6;
+    --lh-gradient: linear-gradient(135deg, #d9c8ff 0%, #8fe9f4 28%, #2b46e0 62%, #0a1172 100%);
+    background: var(--lh-bg);
+    color: var(--lh-ink);
+    min-height: 100vh;
+  }
+
+  .lh-card {
+    background: var(--lh-card);
+    border-radius: 32px;
+    position: relative;
+    /* clip, not hidden: hidden would break position:sticky inside cards */
+    overflow: clip;
+  }
+
+  .lh-dots {
+    background-image: radial-gradient(rgba(11, 11, 16, 0.09) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .lh-gradient {
+    background: var(--lh-gradient);
+  }
+
+  .lh-gradient-text {
+    background: linear-gradient(180deg, #8a8a95 0%, #0b0b10 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 10px;
+    background: #fff;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.8rem;
+    color: var(--lh-ink);
+    box-shadow: 0 6px 18px rgba(11, 11, 16, 0.08), 0 0 0 1px rgba(11, 11, 16, 0.04);
+  }
+  .lh-pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--lh-ink);
+  }
+
+  .lh-btn-dark,
+  .lh-btn-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.85rem 1.4rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.35s, background 0.35s;
+    white-space: nowrap;
+  }
+  .lh-btn-dark {
+    background: var(--lh-ink);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px rgba(11, 11, 16, 0.18);
+  }
+  .lh-btn-dark:hover {
+    transform: translateY(-2px);
+    background: var(--lh-brand);
+  }
+  .lh-btn-light {
+    background: #fff;
+    color: var(--lh-ink);
+    box-shadow: 0 0 0 1px rgba(11, 11, 16, 0.1);
+  }
+  .lh-btn-light:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px rgba(11, 11, 16, 0.25);
+  }
+
+  @keyframes lh-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .lh-marquee {
+    display: flex;
+    width: max-content;
+    animation: lh-marquee 38s linear infinite;
+  }
+
+  @keyframes lh-ripple {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  .lh-ripple {
+    animation: lh-ripple 4s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lh-marquee,
+    .lh-ripple {
+      animation: none;
+    }
+  }
+}
