@@ -120,10 +120,48 @@
     animation: lh-ripple 4s ease-out infinite;
   }
 
+
+  /* Letter roll on hover (see Roll in LighterHome.tsx) */
+  .lh-roll {
+    display: inline-flex;
+    overflow: hidden;
+    line-height: 1.25;
+    vertical-align: bottom;
+  }
+  .lh-ch {
+    position: relative;
+    display: inline-block;
+    white-space: pre;
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: calc(var(--i) * 14ms);
+  }
+  .lh-ch::after {
+    content: attr(data-c);
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+  .lh-roll-host:hover .lh-ch,
+  .lh-roll-host:focus-visible .lh-ch,
+  .lh-btn-dark:hover .lh-ch,
+  .lh-btn-dark:focus-visible .lh-ch,
+  .lh-btn-light:hover .lh-ch,
+  .lh-btn-light:focus-visible .lh-ch {
+    transform: translateY(-100%);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .lh-marquee,
     .lh-ripple {
       animation: none;
+    }
+    .lh-ch {
+      transition: none;
+    }
+    .lh-roll-host:hover .lh-ch,
+    .lh-btn-dark:hover .lh-ch,
+    .lh-btn-light:hover .lh-ch {
+      transform: none;
     }
   }
 }
