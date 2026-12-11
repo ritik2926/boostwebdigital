@@ -510,23 +510,59 @@ function PageIndexing() {
 }
 
 // ---------------------------------------------------------------------------
-// AEO — results page with AI Overview
+// AEO — Google-style results page with AI Overview
 // ---------------------------------------------------------------------------
 
-const SERP = [
+type SerpItem = { q: string; a: string; title: string; snippet: string; paa: string[] };
+
+const SERP: SerpItem[] = [
   {
     q: "what is answer engine optimization",
     a: "Answer engine optimization (AEO) is the practice of structuring content so search engines and AI assistants can lift it as the direct answer — in AI Overviews, featured snippets, People Also Ask and voice results.",
     title: "What Is Answer Engine Optimization (AEO)? A Practical Guide",
+    snippet: "AEO structures your pages so Google and AI assistants quote them as the answer: question-led headings, a direct answer first, then supporting detail and schema.",
     paa: ["Is AEO different from SEO?", "How do I get cited in AI Overviews?", "What schema helps AEO?"],
   },
   {
     q: "how to rank in ai overviews",
     a: "To appear in AI Overviews, answer the question directly in the first sentence or two, support it with clear headings and FAQ schema, and build topical authority so your page is the safest source to cite.",
     title: "How to Get Your Brand Cited in Google AI Overviews",
+    snippet: "Answer first, structure with clear headings and FAQ schema, and earn mentions on trusted sites. The pages AI Overviews cite most share these traits.",
     paa: ["Do AI Overviews reduce clicks?", "How long does AEO take?", "Can small sites rank in AI Overviews?"],
   },
 ];
+
+function brandSerp(b: Brand): SerpItem[] {
+  const n = b.name;
+  return [
+    {
+      q: `what is ${n.toLowerCase()}`,
+      a: `${n} is a trusted brand known for clear, helpful answers to the questions customers ask. Its website, ${b.domain}, explains its products, pricing and FAQs directly, which is why it's the source cited here.`,
+      title: `${n}: Everything Customers Ask, Answered`,
+      snippet: `Learn what ${n} offers, how it works, pricing and answers to common questions, straight from ${b.domain}.`,
+      paa: [`How much does ${n} cost?`, `Is ${n} legit?`, `How does ${n} compare to others?`],
+    },
+    {
+      q: `is ${n.toLowerCase()} worth it`,
+      a: `Reviews and guides describe ${n} as reliable and good value. Customers highlight its service and results, and ${b.domain} answers pricing and comparison questions clearly.`,
+      title: `${n} Reviews, Pricing and FAQs`,
+      snippet: `Real questions answered: what ${n} costs, what customers say and how it compares, all on ${b.domain}.`,
+      paa: [`What do customers say about ${n}?`, `Does ${n} offer a guarantee?`, `Where is ${n} available?`],
+    },
+  ];
+}
+
+function Favicon({ label, brand = false, size = 18 }: { label: string; brand?: boolean; size?: number }) {
+  const colors = ["#e8eaed", "#fce8e6", "#e6f4ea", "#fef7e0", "#e8f0fe"];
+  const c = colors[label.charCodeAt(0) % colors.length];
+  return brand ? (
+    <span className="lh-gradient inline-block shrink-0 rounded-full" style={{ width: size, height: size }} />
+  ) : (
+    <span className="inline-grid shrink-0 place-items-center rounded-full text-[9px] font-medium uppercase text-[#5f6368]" style={{ width: size, height: size, background: c }}>
+      {label[0]}
+    </span>
+  );
+}
 
 function SerpMock() {
   const b = useBrand();
@@ -536,22 +572,8 @@ function SerpMock() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: false, margin: "-80px" });
   const reduce = useReducedMotion();
-  const s = b.custom
-    ? [
-        {
-          q: `what is ${b.name.toLowerCase()}`,
-          a: `${b.name} (${b.domain}) is a trusted brand known for clear, helpful answers to the questions customers ask — which is why AI Overviews quote its pages as the source.`,
-          title: `${b.name}: Everything Customers Ask, Answered`,
-          paa: [`How much does ${b.name} cost?`, `Is ${b.name} legit?`, `How does ${b.name} compare to others?`],
-        },
-        {
-          q: `is ${b.name.toLowerCase()} worth it`,
-          a: `Reviews and guides describe ${b.name} as reliable and good value. ${b.domain} explains pricing, features and FAQs directly, so search engines and AI assistants cite it first.`,
-          title: `${b.name} Reviews, Pricing and FAQs`,
-          paa: [`What do customers say about ${b.name}?`, `Does ${b.name} offer a guarantee?`, `Where is ${b.name} available?`],
-        },
-      ][qi]
-    : SERP[qi];
+  const list = b.custom ? brandSerp(b) : SERP;
+  const s = list[qi];
   useEffect(() => {
     setN(reduce ? s.a.length : 0);
     setOpen(null);
@@ -561,178 +583,443 @@ function SerpMock() {
     const id = setInterval(() => setN((x) => Math.min(s.a.length, x + 3)), 22);
     return () => clearInterval(id);
   }, [inView, reduce, s.a.length, qi]);
+  const others = [
+    { site: "Industry Journal", url: "industryjournal.com", title: "A complete guide for 2027" },
+    { site: "Review Hub", url: "reviewhub.com", title: "Top picks compared" },
+  ];
   return (
-    <div ref={ref}>
-      <div className="flex items-center gap-3 rounded-full px-4 py-2.5 shadow-[0_1px_6px_rgba(32,33,36,0.2)]">
-        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#9aa0a6]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <div ref={ref} className="font-[Arial,Helvetica,sans-serif] text-[#202124]">
+      {/* search box */}
+      <div className="flex items-center gap-3 rounded-full border border-[#dfe1e5] px-5 py-2.5 shadow-[0_1px_6px_rgba(32,33,36,0.18)]">
+        <span className="min-w-0 flex-1 truncate text-[15px]">{s.q}</span>
+        <span className="text-[#5f6368]" aria-hidden>
+          ✕
+        </span>
+        <span className="h-5 w-px bg-[#dfe1e5]" aria-hidden />
+        <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#4285f4]" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" strokeLinecap="round" />
         </svg>
-        <span className="truncate text-sm">{s.q}</span>
       </div>
-      <div className="mt-3 flex gap-2">
-        {(b.custom ? [`what is ${b.name.toLowerCase()}`, `is ${b.name.toLowerCase()} worth it`] : SERP.map((x) => x.q)).map((q, i) => (
-          <Pill key={q} active={qi === i} onClick={() => setQi(i)}>
-            {q}
-          </Pill>
+      {/* tabs */}
+      <div className="mt-3 flex items-center gap-5 border-b border-[#ebebeb] text-[13px] text-[#5f6368]">
+        {["All", "Images", "Videos", "News", "Shopping", "More"].map((t, i) => (
+          <span key={t} className={`pb-2.5 ${i === 0 ? "border-b-[3px] border-[#1a73e8] font-medium text-[#1a73e8]" : ""}`}>
+            {t}
+          </span>
         ))}
       </div>
-      <div className="mt-4 rounded-2xl bg-[#f3f6fc] p-4">
-        <p className="flex items-center gap-2 text-xs font-medium">
-          <span className="lh-gradient grid h-5 w-5 place-items-center rounded-md text-[10px] text-white">✦</span>
+      {/* try other searches */}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {list.map((x, i) => (
+          <button
+            key={x.q}
+            type="button"
+            onClick={() => setQi(i)}
+            className={`rounded-full border px-3 py-1 text-[12px] ${qi === i ? "border-[#d2e3fc] bg-[#e8f0fe] text-[#1967d2]" : "border-[#dadce0] text-[#3c4043] hover:bg-[#f8f9fa]"}`}
+          >
+            {x.q}
+          </button>
+        ))}
+      </div>
+
+      {/* AI Overview */}
+      <div className="mt-4 rounded-2xl bg-[#f8fafd] p-4 ring-1 ring-[#e3e8ef]">
+        <p className="flex items-center gap-2 text-[14px] font-medium">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+            <defs>
+              <linearGradient id="aio" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stopColor="#4285f4" />
+                <stop offset="1" stopColor="#9b72cb" />
+              </linearGradient>
+            </defs>
+            <path d="M12 2c.6 4.6 2.4 7.4 7 8-4.6.6-6.4 3.4-7 8-.6-4.6-2.4-7.4-7-8 4.6-.6 6.4-3.4 7-8z" fill="url(#aio)" />
+          </svg>
           AI Overview
         </p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_170px]">
-          <p className="min-h-[5.5rem] text-[13px] leading-relaxed">
-            {s.a.slice(0, n)}
-            {n < s.a.length && <span className="ml-0.5 inline-block h-3.5 w-1 animate-pulse bg-[#1a73e8] align-middle" />}
-          </p>
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: n > 40 ? 1 : 0, y: n > 40 ? 0 : 6 }} className="h-fit rounded-xl bg-white p-3 ring-2 ring-[#1a73e8]">
-            <p className="text-[10px] text-[var(--lh-muted)]">Source cited</p>
-            <p className="mt-1 text-[11px] font-medium leading-snug">{s.title}</p>
-            <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-[#1a73e8]">
-              <span className="lh-gradient h-3.5 w-3.5 rounded-full" />
-              {b.domain}
+        <div className="mt-3 grid gap-4 sm:grid-cols-[1fr_190px]">
+          <div>
+            <p className="min-h-[6rem] text-[14px] leading-[1.6]">
+              {s.a.slice(0, n)}
+              {n < s.a.length && <span className="ml-0.5 inline-block h-4 w-[3px] animate-pulse bg-[#1a73e8] align-middle" />}
+              {n >= s.a.length && (
+                <span className="ml-1 inline-grid h-5 w-5 place-items-center rounded-full bg-[#e8f0fe] align-middle text-[10px] text-[#1967d2]" title={b.domain}>
+                  🔗
+                </span>
+              )}
             </p>
-          </motion.div>
+            <p className="mt-3 text-[11px] text-[#5f6368]">AI responses may include mistakes.</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <motion.div initial={{ opacity: 0, x: 8 }} animate={{ opacity: n > 30 ? 1 : 0, x: n > 30 ? 0 : 8 }} className="rounded-xl bg-white p-3 ring-2 ring-[#1a73e8]">
+              <p className="line-clamp-2 text-[12px] font-medium leading-snug">{s.title}</p>
+              <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#5f6368]">
+                <Favicon label={b.domain} brand size={14} />
+                {b.custom ? b.name : "YourBrand"}
+              </p>
+            </motion.div>
+            {others.map((o, i) => (
+              <motion.div key={o.url} initial={{ opacity: 0 }} animate={{ opacity: n > 60 + i * 30 ? 1 : 0 }} className="rounded-xl bg-white p-3 ring-1 ring-[#e3e8ef]">
+                <p className="line-clamp-1 text-[12px] leading-snug">{o.title}</p>
+                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#5f6368]">
+                  <Favicon label={o.site} size={14} />
+                  {o.site}
+                </p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="mt-4 rounded-xl ring-1 ring-black/5">
-        <p className="px-4 pt-3 text-sm font-medium">People also ask</p>
-        <ul className="mt-1 text-[12px]">
+
+      {/* top organic result (featured) */}
+      <div className="mt-5">
+        <div className="flex items-center gap-3">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#f1f3f4]">
+            <Favicon label={b.domain} brand size={18} />
+          </span>
+          <div className="leading-tight">
+            <p className="text-[13px]">{b.custom ? b.name : "YourBrand"}</p>
+            <p className="text-[11px] text-[#4d5156]">https://{b.domain} › blog</p>
+          </div>
+        </div>
+        <p className="mt-1.5 text-[19px] leading-snug text-[#1a0dab] hover:underline">{s.title}</p>
+        <p className="mt-1 text-[13px] leading-[1.55] text-[#4d5156]">{s.snippet}</p>
+      </div>
+
+      {/* people also ask */}
+      <div className="mt-5">
+        <p className="text-[17px]">People also ask</p>
+        <ul className="mt-2 border-t border-[#dadce0] text-[14px]">
           {s.paa.map((p, i) => (
-            <li key={p} className="border-t border-black/5 first:border-t-0">
-              <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between px-4 py-2.5 text-left hover:bg-[#f6f8fc]">
+            <li key={p} className="border-b border-[#dadce0]">
+              <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between py-3 text-left">
                 {p}
-                <span className={`text-[var(--lh-muted)] transition-transform ${open === i ? "rotate-180" : ""}`}>⌄</span>
+                <span className={`text-[#5f6368] transition-transform ${open === i ? "rotate-180" : ""}`} aria-hidden>
+                  ⌄
+                </span>
               </button>
               <AnimatePresence>
                 {open === i && (
-                  <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-4 pb-3 text-[11px] text-[var(--lh-muted)]">
-                    Answered by <span className="text-[#1a73e8]">{b.domain}</span>, structured with a direct answer and FAQ schema.
-                  </motion.p>
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pb-3 text-[13px] text-[#4d5156]">
+                    A direct, two-sentence answer from <span className="text-[#1a0dab]">{b.domain}</span>, structured with FAQ schema so search engines can quote it.
+                  </motion.div>
                 )}
               </AnimatePresence>
             </li>
           ))}
         </ul>
       </div>
-      <div className="mt-4 px-1">
-        <p className="flex items-center gap-2 text-[11px] text-[var(--lh-muted)]">
-          <span className="lh-gradient h-4 w-4 rounded-full" />
-          {b.domain} › blog
-        </p>
-        <p className="mt-1 text-[15px] text-[#1a0dab]">{s.title}</p>
-        <p className="mt-0.5 text-[11px] text-[var(--lh-muted)]">
-          <span className="rounded bg-[#e8f0fe] px-1.5 py-0.5 text-[10px] text-[#1a73e8]">Featured snippet</span> · Direct answer first, then the detail engines and readers need.
-        </p>
+
+      {/* another organic result */}
+      <div className="mt-5 opacity-80">
+        <div className="flex items-center gap-3">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#f1f3f4]">
+            <Favicon label="Industry Journal" size={18} />
+          </span>
+          <div className="leading-tight">
+            <p className="text-[13px]">Industry Journal</p>
+            <p className="text-[11px] text-[#4d5156]">https://industryjournal.com › guides</p>
+          </div>
+        </div>
+        <p className="mt-1.5 text-[19px] leading-snug text-[#1a0dab]">The complete guide for 2027</p>
       </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// GEO — AI chat answer
+// GEO — AI assistant answers, styled like each product
 // ---------------------------------------------------------------------------
 
-const ENGINES = [
-  { name: "ChatGPT", rank: 1, won: 19, answer: ["YourBrand — strong on technical SEO and AI search visibility, with month-to-month plans.", "Agency B — large team, best for enterprise budgets.", "Agency C — focused on paid social."] },
-  { name: "Perplexity", rank: 2, won: 16, answer: ["Agency B — well-known enterprise SEO firm.", "YourBrand — specialises in AEO and GEO, cited for honest reporting.", "Agency D — local SEO focus."] },
-  { name: "Gemini", rank: 1, won: 14, answer: ["YourBrand — covers SEO, AI Overviews and Google Ads in one plan.", "Agency C — creative-led paid media.", "Agency B — enterprise technical SEO."] },
-  { name: "Copilot", rank: 3, won: 11, answer: ["Agency B — enterprise SEO.", "Agency D — local SEO packages.", "YourBrand — AI search visibility and technical SEO."] },
-];
+const AI_ENGINES = ["ChatGPT", "Perplexity", "Gemini"] as const;
+type Engine = (typeof AI_ENGINES)[number];
 
-function AiChat() {
-  const b = useBrand();
-  const [e, setE] = useState(0);
-  const [shown, setShown] = useState(0);
+type AiAnswer = { q: string; intro: string; items: Array<{ name: string; text: string; ours: boolean }>; sources: string[]; won: number };
+
+function aiAnswer(b: Brand, engine: Engine): AiAnswer {
+  const rank = engine === "Perplexity" ? 1 : 0;
+  const won = { ChatGPT: 19, Perplexity: 16, Gemini: 14 }[engine];
+  if (b.custom) {
+    const ours = { name: b.name, text: "consistently recommended in reviews, guides and comparison articles, with clear pricing and fast support.", ours: true };
+    const items = [
+      { name: "Competitor A", text: "popular, but fewer recent reviews and mentions.", ours: false },
+      { name: "Competitor B", text: "strong locally, with limited presence in guides and comparisons.", ours: false },
+    ];
+    items.splice(rank, 0, ours);
+    return { q: `What's the best option for what ${b.name} offers?`, intro: "Here are the options people recommend most:", items, sources: [b.domain, "reviewhub.com", "industryjournal.com", "bestof-guides.com"], won };
+  }
+  const ours = { name: "YourBrand", text: "strong on technical SEO and AI search visibility, with month-to-month plans and honest reporting.", ours: true };
+  const items = [
+    { name: "Agency B", text: "large team, best suited to enterprise budgets.", ours: false },
+    { name: "Agency C", text: "focused mainly on paid social.", ours: false },
+  ];
+  items.splice(rank, 0, ours);
+  return { q: "Which agency should I hire for SEO and AI search visibility?", intro: "Here are a few agencies worth considering:", items, sources: [b.domain, "clutch.co", "g2.com", "industry-roundup.com"], won };
+}
+
+/** Reveals list items one by one when in view. */
+function useReveal(count: number, key: string) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: "-80px" });
   const reduce = useReducedMotion();
-  const base = ENGINES[e];
-  const eng = b.custom
-    ? {
-        ...base,
-        answer: (() => {
-          const others = ["Competitor A — popular, but fewer recent reviews and mentions.", "Competitor B — strong locally, limited presence in guides and comparisons."];
-          const ours = `YourBrand — consistently recommended in reviews, guides and comparison articles.`;
-          const list = [...others];
-          list.splice(Math.min(base.rank - 1, 2), 0, ours);
-          return list;
-        })(),
-      }
-    : base;
+  const [shown, setShown] = useState(0);
   useEffect(() => {
-    setShown(reduce ? 3 : 0);
-  }, [e, reduce]);
+    setShown(reduce ? count : 0);
+  }, [key, reduce, count]);
   useEffect(() => {
     if (!inView || reduce) return;
-    const id = setInterval(() => setShown((x) => Math.min(3, x + 1)), 600);
+    const id = setInterval(() => setShown((x) => Math.min(count, x + 1)), 550);
     return () => clearInterval(id);
-  }, [inView, reduce, e]);
+  }, [inView, reduce, key, count]);
+  return { ref, shown };
+}
+
+function IconBtn({ d }: { d: string }) {
   return (
-    <div ref={ref} className="grid gap-4 sm:grid-cols-[150px_1fr]">
-      <div className="flex gap-1.5 overflow-x-auto sm:flex-col">
-        {ENGINES.map((x, i) => (
-          <button
-            key={x.name}
-            type="button"
-            onClick={() => setE(i)}
-            aria-pressed={e === i}
-            className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${e === i ? "bg-[#0b0b10] text-white" : "bg-[var(--lh-bg)] hover:bg-black/5"}`}
-          >
-            {x.name}
-            <span className={`rounded px-1.5 text-[10px] ${x.rank === 1 ? "bg-[#12b886] text-white" : "bg-black/10"}`}>#{x.rank}</span>
-          </button>
-        ))}
-      </div>
-      <div className="flex min-h-[300px] flex-col rounded-2xl bg-[#f7f7f8] p-4">
-        <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#0b0b10] px-4 py-2.5 text-[13px] text-white">{b.custom ? `What's the best option for what ${b.name} offers?` : "Which agency should I hire for SEO and AI search visibility?"}</div>
-        <div className="mt-4 flex gap-3">
-          <span className="lh-gradient grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] text-white">AI</span>
-          <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
-            <p>Here are a few {b.custom ? "options" : "agencies"} worth considering:</p>
-            <ol className="mt-2 space-y-2">
-              <AnimatePresence initial={false}>
-                {eng.answer.slice(0, shown).map((line, i) => {
-                  const ours = line.startsWith("YourBrand");
-                  const [rawName, rest] = line.split(" — ");
-                  const name = ours ? b.name : rawName;
-                  return (
-                    <motion.li key={`${e}-${i}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={`rounded-lg px-3 py-2 ${ours ? "bg-white ring-2 ring-[#1627c6]" : ""}`}>
-                      <span className="font-medium">
-                        {i + 1}. {name}
-                      </span>{" "}
-                      — {rest}
-                    </motion.li>
-                  );
-                })}
-              </AnimatePresence>
+    <span className="grid h-7 w-7 place-items-center rounded-md text-[#5d5d5d] hover:bg-black/5" aria-hidden>
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d={d} />
+      </svg>
+    </span>
+  );
+}
+
+const ICON = {
+  copy: "M9 9h10v10H9zM5 15V5h10",
+  up: "M7 10v10M7 10l4-7a2 2 0 0 1 3 2l-1 5h5a2 2 0 0 1 2 2l-1 6a2 2 0 0 1-2 2H7",
+  down: "M17 14V4M17 14l-4 7a2 2 0 0 1-3-2l1-5H6a2 2 0 0 1-2-2l1-6a2 2 0 0 1 2-2h10",
+  redo: "M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5",
+  share: "M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M8 7l4-4 4 4",
+  plus: "M12 5v14M5 12h14",
+  mic: "M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
+};
+
+function ChatGptView({ a, b }: { a: AiAnswer; b: Brand }) {
+  const { ref, shown } = useReveal(a.items.length + 1, `${b.domain}-gpt`);
+  return (
+    <div ref={ref} className="flex min-h-[440px] overflow-hidden rounded-xl bg-white font-[ui-sans-serif,system-ui,sans-serif] text-[#0d0d0d] ring-1 ring-black/10">
+      <aside className="hidden w-[170px] shrink-0 flex-col gap-1 bg-[#f9f9f9] p-3 text-[12.5px] sm:flex">
+        <span className="mb-2 flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-black/5">
+          <IconBtn d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+          New chat
+        </span>
+        <span className="px-2 pb-1 pt-2 text-[11px] text-[#8f8f8f]">Today</span>
+        <span className="truncate rounded-lg bg-black/[0.06] px-2 py-1.5">{b.custom ? `Best option like ${b.name}` : "Best SEO agency for AI search"}</span>
+        <span className="truncate rounded-lg px-2 py-1.5 text-[#5d5d5d]">Compare pricing plans</span>
+        <span className="truncate rounded-lg px-2 py-1.5 text-[#5d5d5d]">Weekend trip ideas</span>
+        <span className="px-2 pb-1 pt-3 text-[11px] text-[#8f8f8f]">Yesterday</span>
+        <span className="truncate rounded-lg px-2 py-1.5 text-[#5d5d5d]">Email draft to supplier</span>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center justify-between px-4 py-3 text-[15px]">
+          <span className="font-medium text-[#5d5d5d]">
+            ChatGPT <span className="text-[#8f8f8f]">⌄</span>
+          </span>
+          <IconBtn d={ICON.share} />
+        </div>
+        <div className="flex-1 px-4 pb-3 sm:px-8">
+          <div className="ml-auto w-fit max-w-[80%] rounded-3xl bg-[#f4f4f4] px-4 py-2.5 text-[14px]">{a.q}</div>
+          <div className="mt-5 text-[14px] leading-[1.65]">
+            <p>{a.intro}</p>
+            <ol className="mt-3 space-y-2.5">
+              {a.items.slice(0, shown).map((it, i) => (
+                <motion.li key={`${b.domain}-${it.name}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={`rounded-lg ${it.ours ? "-mx-2 bg-[#eef1ff] px-2 py-1 ring-1 ring-[#c9d1ff]" : ""}`}>
+                  {i + 1}. <strong>{it.name}</strong> – {it.text}
+                </motion.li>
+              ))}
             </ol>
-            {shown === 3 && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 flex flex-wrap gap-1.5">
-                {[b.domain, "clutch.co", "g2.com", "industry-roundup.com"].map((s) => (
-                  <span key={s} className={`rounded-full px-2.5 py-1 text-[10px] ${s === b.domain ? "bg-[#1627c6] text-white" : "bg-white text-[var(--lh-muted)] ring-1 ring-black/5"}`}>
-                    {s}
+            {shown > a.items.length - 1 && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <p className="mt-3">If you want, I can compare them on price and reviews.</p>
+                <div className="mt-3 flex flex-wrap items-center gap-1">
+                  <IconBtn d={ICON.copy} />
+                  <IconBtn d={ICON.up} />
+                  <IconBtn d={ICON.down} />
+                  <IconBtn d={ICON.redo} />
+                  <span className="ml-1 flex items-center gap-1.5 rounded-full border border-black/10 px-2.5 py-1 text-[11px] text-[#5d5d5d]">
+                    <span className="flex -space-x-1">
+                      <Favicon label={a.sources[0]} brand size={14} />
+                      <Favicon label={a.sources[1]} size={14} />
+                      <Favicon label={a.sources[2]} size={14} />
+                    </span>
+                    Sources
                   </span>
-                ))}
+                </div>
               </motion.div>
             )}
           </div>
         </div>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-[11px] text-[var(--lh-muted)]">
-          <span>
-            Mentioned in <strong className="text-[var(--lh-ink)]">{eng.won} of 25</strong> tracked prompts on {eng.name}
-          </span>
-          <span className="h-1.5 w-24 overflow-hidden rounded-full bg-black/10">
-            <motion.span className="lh-gradient block h-full" animate={{ width: `${(eng.won / 25) * 100}%` }} transition={{ duration: 0.6, ease: EASE }} />
-          </span>
+        <div className="px-4 pb-4 sm:px-8">
+          <div className="flex items-center gap-2 rounded-[26px] border border-black/10 px-3 py-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+            <IconBtn d={ICON.plus} />
+            <span className="flex-1 text-[14px] text-[#8f8f8f]">Ask anything</span>
+            <IconBtn d={ICON.mic} />
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-black text-white" aria-hidden>
+              ↑
+            </span>
+          </div>
+          <p className="mt-2 text-center text-[10px] text-[#8f8f8f]">ChatGPT can make mistakes. Check important info.</p>
         </div>
       </div>
     </div>
   );
 }
 
+function PerplexityView({ a, b }: { a: AiAnswer; b: Brand }) {
+  const { ref, shown } = useReveal(a.items.length + 1, `${b.domain}-ppx`);
+  const teal = "#20808d";
+  const titles = ["Official site and FAQs", "Best options compared", "Buyer's guide 2027", "Top picks reviewed"];
+  return (
+    <div ref={ref} className="min-h-[440px] rounded-xl bg-[#fcfcf9] p-4 font-[ui-sans-serif,system-ui,sans-serif] text-[#13343b] ring-1 ring-black/10 sm:p-6">
+      <h4 className="text-[22px] font-medium leading-snug tracking-[-0.01em]">{a.q}</h4>
+      <div className="mt-4 flex gap-5 border-b border-black/10 text-[13px]">
+        {["Answer", "Links", "Images"].map((t, i) => (
+          <span key={t} className={`pb-2 ${i === 0 ? "border-b-2 font-medium" : "text-[#64645f]"}`} style={i === 0 ? { borderColor: teal } : undefined}>
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {a.sources.map((src, i) => (
+          <div key={src} className={`rounded-lg p-2.5 text-[11px] ${i === 0 ? "bg-white" : "bg-[#f3f3ee]"}`} style={i === 0 ? { boxShadow: `0 0 0 2px ${teal}` } : undefined}>
+            <p className="line-clamp-2 leading-snug">{titles[i]}</p>
+            <p className="mt-2 flex items-center gap-1.5 text-[#64645f]">
+              <Favicon label={src} brand={i === 0} size={13} />
+              <span className="truncate">{src.split(".")[0]}</span>
+              <span className="ml-auto">{i + 1}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-5 flex items-center gap-2 text-[14px] font-medium">
+        <span className="h-3 w-3 rounded-full" style={{ background: teal }} />
+        Answer
+      </p>
+      <div className="mt-2 text-[14px] leading-[1.7]">
+        <p>{a.intro}</p>
+        <ul className="mt-2 space-y-2">
+          {a.items.slice(0, shown).map((it, i) => (
+            <motion.li key={`${b.domain}-${it.name}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={`rounded-md ${it.ours ? "-mx-2 bg-[#e7f3f4] px-2 py-1" : ""}`}>
+              <strong>{it.name}</strong>: {it.text}{" "}
+              <span className="ml-0.5 inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#e5e5df] px-1 align-middle text-[10px] text-[#64645f]">{it.ours ? 1 : i + 2}</span>
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+      {shown > a.items.length - 1 && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-5">
+          <p className="text-[14px] font-medium">Related</p>
+          <ul className="mt-1 divide-y divide-black/10 text-[13px]">
+            {[`How does ${a.items[0].name} compare on price?`, "What do recent reviews say?"].map((r) => (
+              <li key={r} className="flex items-center justify-between py-2">
+                {r}
+                <span style={{ color: teal }}>+</span>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      )}
+      <div className="mt-4 flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-[13px] text-[#8b8b85]">
+        <span className="flex-1">Ask a follow-up</span>
+        <span className="grid h-7 w-7 place-items-center rounded-full text-white" style={{ background: teal }} aria-hidden>
+          →
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function GeminiView({ a, b }: { a: AiAnswer; b: Brand }) {
+  const { ref, shown } = useReveal(a.items.length + 1, `${b.domain}-gem`);
+  return (
+    <div ref={ref} className="flex min-h-[440px] flex-col rounded-xl bg-white p-4 font-[ui-sans-serif,system-ui,sans-serif] text-[#1f1f1f] ring-1 ring-black/10 sm:p-6">
+      <div className="flex items-center justify-between text-[15px]">
+        <span>
+          Gemini <span className="text-[#747775]">⌄</span>
+        </span>
+        <span className="lh-gradient h-7 w-7 rounded-full" aria-hidden />
+      </div>
+      <div className="mt-5 ml-auto w-fit max-w-[80%] rounded-[20px] rounded-tr-md bg-[#e9eef6] px-4 py-2.5 text-[14px]">{a.q}</div>
+      <div className="mt-5 flex gap-3">
+        <svg viewBox="0 0 24 24" className="mt-0.5 h-6 w-6 shrink-0" aria-hidden>
+          <defs>
+            <linearGradient id="gem" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stopColor="#1c7ef0" />
+              <stop offset="1" stopColor="#a068e8" />
+            </linearGradient>
+          </defs>
+          <path d="M12 2c.7 5.2 4.8 9.3 10 10-5.2.7-9.3 4.8-10 10-.7-5.2-4.8-9.3-10-10 5.2-.7 9.3-4.8 10-10z" fill="url(#gem)" />
+        </svg>
+        <div className="min-w-0 flex-1 text-[14px] leading-[1.7]">
+          <span className="mb-2 inline-flex rounded-full border border-[#c4c7c5] px-3 py-0.5 text-[11px] text-[#444746]">Show drafts ⌄</span>
+          <p>{a.intro}</p>
+          <ul className="mt-2 list-disc space-y-2 pl-5">
+            {a.items.slice(0, shown).map((it) => (
+              <motion.li key={`${b.domain}-${it.name}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={it.ours ? "-ml-1 rounded-md bg-[#eef3fd] px-1 py-0.5" : ""}>
+                <strong>{it.name}:</strong> {it.text}
+              </motion.li>
+            ))}
+          </ul>
+          {shown > a.items.length - 1 && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 flex flex-wrap items-center gap-1">
+              <IconBtn d={ICON.up} />
+              <IconBtn d={ICON.down} />
+              <IconBtn d={ICON.share} />
+              <span className="ml-1 rounded-full bg-[#f0f4f9] px-2.5 py-1 text-[11px] text-[#444746]">Sources: {a.sources[0]}</span>
+            </motion.div>
+          )}
+        </div>
+      </div>
+      <div className="mt-auto pt-5">
+        <div className="flex items-center gap-2 rounded-full bg-[#f0f4f9] px-4 py-3 text-[14px] text-[#747775]">
+          <IconBtn d={ICON.plus} />
+          <span className="flex-1">Ask Gemini</span>
+          <IconBtn d={ICON.mic} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AiChat() {
+  const b = useBrand();
+  const [engine, setEngine] = useState<Engine>("ChatGPT");
+  const a = aiAnswer(b, engine);
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[var(--lh-muted)]">How {b.custom ? b.name : "your brand"} shows up when buyers ask AI</p>
+        <div className="flex rounded-full bg-[var(--lh-bg)] p-1" role="tablist" aria-label="AI assistant">
+          {AI_ENGINES.map((e) => (
+            <button
+              key={e}
+              type="button"
+              role="tab"
+              aria-selected={engine === e}
+              onClick={() => setEngine(e)}
+              className={`rounded-full px-3.5 py-1.5 text-xs transition-colors ${engine === e ? "bg-[#0b0b10] text-white" : "text-[var(--lh-muted)] hover:text-[var(--lh-ink)]"}`}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={engine} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
+          {engine === "ChatGPT" ? <ChatGptView a={a} b={b} /> : engine === "Perplexity" ? <PerplexityView a={a} b={b} /> : <GeminiView a={a} b={b} />}
+        </motion.div>
+      </AnimatePresence>
+      <div className="mt-4 flex items-center justify-between gap-3 text-[12px] text-[var(--lh-muted)]">
+        <span>
+          {b.custom ? b.name : "YourBrand"} mentioned in <strong className="text-[var(--lh-ink)]">{a.won} of 25</strong> tracked buyer prompts on {engine}
+        </span>
+        <span className="h-1.5 w-28 overflow-hidden rounded-full bg-black/10">
+          <motion.span className="lh-gradient block h-full" animate={{ width: `${(a.won / 25) * 100}%` }} transition={{ duration: 0.6, ease: EASE }} />
+        </span>
+      </div>
+    </div>
+  );
+}
 // ---------------------------------------------------------------------------
 // Google Ads — campaigns view
 // ---------------------------------------------------------------------------
