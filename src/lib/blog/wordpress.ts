@@ -133,12 +133,12 @@ const CONTEXTUAL_LINKS: Record<string, Array<{ find: string; replace: string }>>
   "the-ultimate-guide-to-med-spa-marketing-2026": [
     {
       find: "<strong>GEO — Generative Engine Optimization</strong>",
-      replace: '<a href="/ai-visibility-geo/"><strong>GEO — Generative Engine Optimization</strong></a>',
+      replace: '<a href="/services/generative-engine-optimization/"><strong>GEO — Generative Engine Optimization</strong></a>',
     },
     {
       find: "Local SEO helps your practice compete for location-based searches.",
       replace:
-        '<a href="/healthcare-seo/">Local SEO</a> helps your practice compete for location-based searches.',
+        '<a href="/services/seo/">Local SEO</a> helps your practice compete for location-based searches.',
     },
   ],
   "why-healthcare-practices-are-invisible-in-ai-search": [
