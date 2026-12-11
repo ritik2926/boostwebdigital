@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import { Shell, ServiceView } from "@/components/lighter/ui";
 import { SERVICES, getService } from "@/content/services";
+import { SERVICE_EXTRAS, getServiceExtra } from "@/content/services-extra";
 import { ORGANIZATION, WEBSITE, breadcrumb, faqPage } from "@/lib/schema";
 
 const SITE_URL = "https://boostwebdigital.com";
@@ -30,9 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
   const s = getService(slug);
-  if (!s) notFound();
+  const x = getServiceExtra(slug);
+  if (!s || !x) notFound();
 
   const url = `${SITE_URL}/services/${s.slug}/`;
+  const relatedTags = Object.fromEntries(Object.entries(SERVICE_EXTRAS).map(([k, v]) => [k, v.tagline]));
   const related = s.related.map((r) => getService(r)).filter((r): r is NonNullable<typeof r> => Boolean(r));
 
   const graph = {
@@ -55,7 +58,7 @@ export default async function ServicePage({ params }: Props) {
         { name: "Services", url: `${SITE_URL}/services/` },
         { name: s.short, url },
       ]),
-      faqPage(s.faqs.map((f) => ({ question: f.q, answer: f.a }))),
+      faqPage([...s.faqs, ...x.extraFaqs].map((f) => ({ question: f.q, answer: f.a }))),
     ],
   };
 
@@ -63,7 +66,7 @@ export default async function ServicePage({ params }: Props) {
     <>
       <JsonLd data={graph} />
       <Shell>
-        <ServiceView s={s} related={related} />
+        <ServiceView s={s} x={x} related={related} relatedTags={relatedTags} />
       </Shell>
     </>
   );
