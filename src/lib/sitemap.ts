@@ -18,19 +18,14 @@ export interface SitemapUrlEntry {
  * because they are noindex; /blog/ stays out because it redirects to /blogs/.
  */
 const PAGE_DATES: Record<string, string> = {
-  "/": "2026-12-10",
-  "/about/": "2026-09-10",
-  "/contact/": "2026-08-22",
-  "/blogs/": "2026-08-22",
-  "/pricing/": "2026-08-22",
-  "/services/": "2026-12-10",
-  "/faq/": "2026-08-22",
-  "/tools/": "2026-09-14",
-  "/tools/ai-visibility-checker/": "2026-09-01",
-  "/tools/review-reply-hipaa-checker/": "2026-09-14",
+  "/": "2026-12-11",
+  "/about/": "2026-12-11",
+  "/services/": "2026-12-11",
+  "/blogs/": "2026-12-11",
+  "/contact/": "2026-12-11",
 };
 
-const SERVICES_DATE = "2026-12-10";
+const SERVICES_DATE = "2026-12-11";
 
 export function getStaticPageEntries(): SitemapUrlEntry[] {
   const core = Object.entries(PAGE_DATES).map(([path, lastModified]) => ({
