@@ -34,36 +34,42 @@ const EASE = [0.22, 0.61, 0.36, 1] as const;
 const SERVICES = [
   {
     title: "Performance Marketing",
+    href: "/services/performance-marketing/",
     tag: "Google Ads · Meta Ads",
     body: "Paid search and paid social campaigns managed against cost per lead, ROAS and revenue — not clicks. We set up conversion tracking properly first, so every rupee or dollar of ad spend is accountable.",
     icon: "chart",
   },
   {
     title: "SEO Services",
+    href: "/services/seo/",
     tag: "Rank higher on Google",
     body: "Keyword research, on-page SEO, content strategy and link building that grow organic traffic month after month. Built around the searches your buyers actually make, not vanity keywords.",
     icon: "search",
   },
   {
     title: "Answer Engine Optimization (AEO)",
+    href: "/services/answer-engine-optimization/",
     tag: "Win the direct answer",
     body: "We structure your content, FAQs and schema markup so Google AI Overviews, featured snippets and voice assistants quote your brand as the answer to your customers' questions.",
     icon: "bubble",
   },
   {
     title: "Generative Engine Optimization (GEO)",
+    href: "/services/generative-engine-optimization/",
     tag: "Get cited by AI",
     body: "Entity consistency, structured data and third-party mentions that get your brand recommended by ChatGPT, Perplexity and Gemini — measured with a monthly AI visibility scan.",
     icon: "spark",
   },
   {
     title: "Technical SEO",
+    href: "/services/technical-seo/",
     tag: "Fast, crawlable, indexable",
     body: "Site audits, Core Web Vitals, crawl and index fixes, site architecture and schema — the technical foundation that search engines and AI models read before they rank or cite you.",
     icon: "gear",
   },
   {
     title: "Web Design & Marketing Automation",
+    href: "/services/web-design/",
     tag: "Turn traffic into leads",
     body: "Fast, conversion-focused websites and automated lead follow-up, so the traffic your SEO and ads generate becomes booked calls instead of bounced visits.",
     icon: "layout",
@@ -654,15 +660,21 @@ function Services() {
       <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SERVICES.map((s, i) => (
           <FadeUp key={s.title} delay={(i % 3) * 0.08}>
-            <div className="group relative h-full overflow-hidden rounded-[24px] bg-[var(--lh-bg)] p-7 transition-colors duration-500 hover:bg-[#0b0b10] hover:text-white">
+            <Link
+              href={s.href}
+              className="group relative flex h-full flex-col overflow-hidden rounded-[24px] bg-[var(--lh-bg)] p-7 transition-colors duration-500 hover:bg-[#0b0b10] hover:text-white"
+            >
               <div aria-hidden className="lh-gradient absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-70" />
               <span className="relative grid h-11 w-11 place-items-center rounded-xl bg-white text-[var(--lh-brand)] shadow-sm">
                 <Icon name={s.icon} />
               </span>
               <h3 className="relative mt-10 text-xl font-medium tracking-tight">{s.title}</h3>
               <p className="relative mt-1 text-sm text-[var(--lh-muted)] group-hover:text-white/60">{s.tag}</p>
-              <p className="relative mt-4 text-sm leading-relaxed text-[var(--lh-muted)] group-hover:text-white/75">{s.body}</p>
-            </div>
+              <p className="relative mt-4 flex-1 text-sm leading-relaxed text-[var(--lh-muted)] group-hover:text-white/75">{s.body}</p>
+              <span className="relative mt-6 inline-flex items-center gap-1.5 text-sm font-medium">
+                Learn more <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+            </Link>
           </FadeUp>
         ))}
       </div>
