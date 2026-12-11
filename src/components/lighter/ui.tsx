@@ -20,7 +20,7 @@ export const NAV = [
   { label: "About", href: "/about/" },
   { label: "Services", href: "/services/" },
   { label: "Blog", href: "/blogs/" },
-  { label: "Pricing", href: "/pricing/" },
+  { label: "Contact", href: "/contact/" },
 ];
 
 export const SERVICE_LINKS = [
@@ -218,16 +218,8 @@ export function Footer() {
           </a>
         </div>
         <FooterCol title="Services" links={SERVICE_LINKS} />
-        <FooterCol title="Company" links={[...NAV, { label: "Contact", href: "/contact/" }, { label: "Free Tools", href: "/tools/" }, { label: "FAQ", href: "/faq/" }]} />
-        <FooterCol
-          title="Legal"
-          links={[
-            { label: "Privacy Policy", href: "/privacy/" },
-            { label: "Terms", href: "/terms/" },
-            { label: "Cookie Policy", href: "/cookie-policy/" },
-            { label: "Refund Policy", href: "/refund-policy/" },
-          ]}
-        />
+        <FooterCol title="Company" links={[{ label: "Home", href: "/" }, ...NAV]} />
+        <FooterCol title="Legal" links={[{ label: "Privacy Policy", href: "/privacy/" }]} />
       </div>
       <div className="mt-16 flex flex-col justify-between gap-4 border-t border-[var(--lh-line)] pt-6 text-xs text-[var(--lh-muted)] sm:flex-row">
         <p>© {new Date().getFullYear()} Boost Web Digital. All rights reserved.</p>
@@ -279,7 +271,7 @@ export function PageHero({
   sub,
   crumbs,
   primary = { label: "Get a Free Growth Audit", href: "/contact/" },
-  secondary = { label: "See Pricing", href: "/pricing/" },
+  secondary = { label: "Explore Services", href: "/services/" },
 }: {
   eyebrow: string;
   title: string;
@@ -686,7 +678,7 @@ export function ServiceView({ s, x, related, relatedTags }: { s: ServiceContent;
               Every plan is month to month with no setup fee. These are the things that move the price up or down.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/pricing/" className="lh-btn-light">
+              <Link href="/#pricing" className="lh-btn-light">
                 <Roll>View Pricing</Roll>
               </Link>
               <Link href="/contact/" className="lh-btn-dark">
