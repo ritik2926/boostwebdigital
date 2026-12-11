@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
 import { getAllNavItems } from "./src/lib/navigation";
+import { SERVICES as SERVICE_PAGES } from "./src/content/services";
 
 /**
  * Build-time assertion (sitewide nav map): every `live: true` href declared
@@ -12,8 +13,12 @@ function assertLiveNavRoutesExist(): void {
   const appDir = path.join(__dirname, "src", "app");
   const missing: string[] = [];
 
+  // /services/<slug>/ pages come from the dynamic route src/app/services/[slug]/
+  const dynamicServiceHrefs = new Set(SERVICE_PAGES.map((s) => `/services/${s.slug}/`));
+
   for (const item of getAllNavItems()) {
     if (!item.live) continue;
+    if (dynamicServiceHrefs.has(item.href)) continue;
     const relative = item.href.replace(/^\/+|\/+$/g, "");
     const pagePath = path.join(appDir, relative, "page.tsx");
     if (!fs.existsSync(pagePath)) {
