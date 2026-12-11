@@ -141,18 +141,6 @@ const CONTEXTUAL_LINKS: Record<string, Array<{ find: string; replace: string }>>
         '<a href="/services/seo/">Local SEO</a> helps your practice compete for location-based searches.',
     },
   ],
-  "why-healthcare-practices-are-invisible-in-ai-search": [
-    {
-      find: "A dermatology practice we looked at recently holds the #1 organic spot",
-      replace:
-        'A <a href="/dermatology-marketing/">dermatology practice</a> we looked at recently holds the #1 organic spot',
-    },
-    {
-      find: "a thin, dated review profile can be named by the AI",
-      replace:
-        'a thin, dated <a href="/healthcare-reputation-management/">review profile</a> can be named by the AI',
-    },
-  ],
 };
 
 function injectContextualLinks(html: string, slug: string): string {
