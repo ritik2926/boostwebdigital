@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { ORGANIZATION, breadcrumb } from "@/lib/schema";
-import { LegalLayout, LegalP, LegalH3, LegalUL, Fill, LEGAL_LAST_UPDATED, type LegalSection } from "@/components/legal/LegalLayout";
+import { LegalLayout, LegalP, LegalH3, LegalUL, Fill, LEGAL_LAST_UPDATED, LEGAL_LINK, type LegalSection } from "@/components/lighter/legal";
 
 const SITE_URL = "https://boostwebdigital.com";
 const PAGE_URL = `${SITE_URL}/privacy/`;
@@ -52,9 +52,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <LegalP>We collect information in the following ways:</LegalP>
         <LegalUL>
-          <li><strong className="text-white/85">Information you provide</strong> — name, email, phone number, practice name, and message content submitted through our contact form or by email.</li>
-          <li><strong className="text-white/85">Information collected automatically</strong> — IP address, browser and device type, pages viewed, referring URL, and approximate location, collected via cookies and analytics tools described below.</li>
-          <li><strong className="text-white/85">Information from clients</strong> — business details, account access, and performance data (e.g. search rankings, ad performance) provided or generated in the course of delivering Services.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Information you provide</strong> — name, email, phone number, company name, and message content submitted through our contact form or by email.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Information collected automatically</strong> — IP address, browser and device type, pages viewed, referring URL, and approximate location, collected via cookies and analytics tools described below.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Information from clients</strong> — business details, account access, and performance data (e.g. search rankings, ad performance) provided or generated in the course of delivering Services.</li>
         </LegalUL>
       </>
     ),
@@ -73,28 +73,14 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
-    id: "ai-visibility-checker",
-    heading: "AI Visibility Checker",
-    content: (
-      <LegalP>
-        The AI Visibility Checker sends your business name, keyword and location to Exa, a third-party AI search
-        provider, to retrieve a real AI-generated answer. We store your submission and the resulting report to
-        provide the service and to contact you about it. Please do not submit confidential information.
-      </LegalP>
-    ),
-  },
-  {
     id: "cookies",
     heading: "Cookies & Tracking Technologies",
     content: (
       <LegalP>
         The Website uses cookies and similar technologies for essential functionality, analytics, and (where
-        applicable) advertising. Full detail on the specific cookies used, their purpose, and how to control them
-        is set out in our{" "}
-        <a href="/cookie-policy/" className="text-white/85 underline decoration-white/30 underline-offset-2 hover:text-accent">
-          Cookie Policy
-        </a>
-        , which forms part of this Privacy Policy.
+        applicable) advertising, including the analytics tools listed below. You can block or delete cookies at any
+        time in your browser settings; essential features of the Website will keep working without analytics or
+        advertising cookies.
       </LegalP>
     ),
   },
@@ -105,9 +91,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <LegalP>We use the following third-party tools to understand Website usage and campaign performance:</LegalP>
         <LegalUL>
-          <li><strong className="text-white/85">Google Analytics 4 (GA4)</strong> — usage analytics (pages viewed, session duration, traffic source).</li>
-          <li><strong className="text-white/85">Meta (Facebook) Pixel</strong> — advertising measurement and retargeting; under the CCPA/CPRA, use of the Pixel may be considered a &quot;sharing&quot; of personal information for cross-context behavioral advertising — see U.S. State Privacy Rights below.</li>
-          <li><strong className="text-white/85">Microsoft Clarity and/or Hotjar</strong> — session behavior analytics (e.g. scroll depth, click patterns) to improve the Website&apos;s usability.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Google Analytics 4 (GA4)</strong> — usage analytics (pages viewed, session duration, traffic source).</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Meta (Facebook) Pixel</strong> — advertising measurement and retargeting; under the CCPA/CPRA, use of the Pixel may be considered a &quot;sharing&quot; of personal information for cross-context behavioral advertising — see U.S. State Privacy Rights below.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Microsoft Clarity and/or Hotjar</strong> — session behavior analytics (e.g. scroll depth, click patterns) to improve the Website&apos;s usability.</li>
         </LegalUL>
         <LegalP>
           Each of these tools is operated by a U.S.-based company and may involve the transfer of data to the
@@ -181,9 +167,9 @@ const SECTIONS: LegalSection[] = [
           the event of death or incapacity, and to have readily available means to register a grievance with us.
         </LegalP>
         <LegalP>
-          <strong className="text-white/85">Grievance Officer:</strong> Ritik Malhotra, Proprietor, Boost Web
+          <strong className="font-medium text-[var(--lh-ink)]">Grievance Officer:</strong> Ritik Malhotra, Proprietor, Boost Web
           Digital. You may raise a grievance by emailing{" "}
-          <a href="mailto:ritik@boostwebdigital.com" className="text-white/85 underline decoration-white/30 underline-offset-2 hover:text-accent">
+          <a href="mailto:ritik@boostwebdigital.com" className={LEGAL_LINK}>
             ritik@boostwebdigital.com
           </a>
           . We will acknowledge and address grievances within the timelines required under applicable law.
@@ -200,7 +186,7 @@ const SECTIONS: LegalSection[] = [
         of your personal data, to object to processing based on legitimate interests, to data portability, to
         withdraw consent at any time, and to lodge a complaint with your local data protection authority. To
         exercise any of these rights, contact us at{" "}
-        <a href="mailto:contact@boostwebdigital.com" className="text-white/85 underline decoration-white/30 underline-offset-2 hover:text-accent">
+        <a href="mailto:contact@boostwebdigital.com" className={LEGAL_LINK}>
           contact@boostwebdigital.com
         </a>
         .
@@ -219,21 +205,17 @@ const SECTIONS: LegalSection[] = [
           residents as a matter of good practice:
         </LegalP>
         <LegalUL>
-          <li><strong className="text-white/85">Right to know / access</strong> — what personal information we have collected about you and why.</li>
-          <li><strong className="text-white/85">Right to delete</strong> — request deletion of personal information we hold about you, subject to legal exceptions.</li>
-          <li><strong className="text-white/85">Right to correct</strong> — request correction of inaccurate personal information.</li>
-          <li><strong className="text-white/85">Right to opt out of sale or sharing</strong> — we do not sell personal information; use of the Meta Pixel may constitute &quot;sharing&quot; for cross-context behavioral advertising under CPRA, and you may opt out as described below.</li>
-          <li><strong className="text-white/85">Right to non-discrimination</strong> — we will not discriminate against you for exercising any of these rights.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Right to know / access</strong> — what personal information we have collected about you and why.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Right to delete</strong> — request deletion of personal information we hold about you, subject to legal exceptions.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Right to correct</strong> — request correction of inaccurate personal information.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Right to opt out of sale or sharing</strong> — we do not sell personal information; use of the Meta Pixel may constitute &quot;sharing&quot; for cross-context behavioral advertising under CPRA, and you may opt out as described below.</li>
+          <li><strong className="font-medium text-[var(--lh-ink)]">Right to non-discrimination</strong> — we will not discriminate against you for exercising any of these rights.</li>
         </LegalUL>
         <LegalH3>Do Not Sell or Share My Personal Information</LegalH3>
         <LegalP>
           We do not sell personal information for money. To opt out of any &quot;sharing&quot; via advertising
-          pixels such as the Meta Pixel, use the cookie controls described in our{" "}
-          <a href="/cookie-policy/" className="text-white/85 underline decoration-white/30 underline-offset-2 hover:text-accent">
-            Cookie Policy
-          </a>
-          {" "}or email{" "}
-          <a href="mailto:contact@boostwebdigital.com" className="text-white/85 underline decoration-white/30 underline-offset-2 hover:text-accent">
+          pixels such as the Meta Pixel, block cookies in your browser settings or email{" "}
+          <a href="mailto:contact@boostwebdigital.com" className={LEGAL_LINK}>
             contact@boostwebdigital.com
           </a>
           {" "}with the subject line &quot;Do Not Sell or Share My Personal Information&quot;.
@@ -250,7 +232,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Children's Privacy",
     content: (
       <LegalP>
-        The Website and our Services are directed at healthcare businesses and professionals, not children. We do
+        The Website and our Services are directed at businesses and professionals, not children. We do
         not knowingly collect personal information from anyone under 18. If you believe a child has provided us
         personal information, contact us and we will delete it.
       </LegalP>
@@ -284,11 +266,11 @@ const SECTIONS: LegalSection[] = [
     content: (
       <LegalP>
         For any privacy question, request, or grievance: email{" "}
-        <a href="mailto:contact@boostwebdigital.com" className="text-white/85 underline decoration-white/30 underline-offset-2 hover:text-accent">
+        <a href="mailto:contact@boostwebdigital.com" className={LEGAL_LINK}>
           contact@boostwebdigital.com
         </a>
         {" "}(general) or{" "}
-        <a href="mailto:ritik@boostwebdigital.com" className="text-white/85 underline decoration-white/30 underline-offset-2 hover:text-accent">
+        <a href="mailto:ritik@boostwebdigital.com" className={LEGAL_LINK}>
           ritik@boostwebdigital.com
         </a>
         {" "}(Grievance Officer, DPDP Act), or write to Boost Web Digital, 622, Near Beri Gate, Katra Bhai Sant

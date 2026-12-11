@@ -5,22 +5,21 @@ import localFont from "next/font/local";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@/components/Analytics";
-import { CheckerFab } from "@/components/conversion/CheckerFab";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#09090b",
+  themeColor: "#f1f1f3",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://boostwebdigital.com"),
   title: {
-    default: "Boost Web Digital — Healthcare Marketing Agency",
+    default: "Boost Web Digital — SEO, AEO & Performance Marketing Agency",
     template: "%s | Boost Web Digital",
   },
   description:
-    "Boost Web Digital is a healthcare-only marketing agency — SEO, Google Ads, and AI-search visibility for dental, dermatology, med spa, and hair restoration practices.",
+    "Boost Web Digital is a digital marketing agency: SEO, AEO, GEO, Google Ads, Meta Ads and web design for growing brands.",
 };
 
 const geistMono = Geist_Mono({
@@ -102,7 +101,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <style>{'[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important}'}</style>
         </noscript>
         {children}
-        <CheckerFab />
         <Analytics />
         <VercelAnalytics />
         <SpeedInsights />

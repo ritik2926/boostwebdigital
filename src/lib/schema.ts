@@ -19,7 +19,7 @@ export const ORGANIZATION = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: "Boost Web Digital",
-  alternateName: "Boost Web Digital — Healthcare Marketing & AI Visibility",
+  alternateName: "Boost Web Digital — SEO, AEO, GEO & Performance Marketing Agency",
   url: SITE_URL,
   // Google's logo guidance requires a raster image (min 112x112) wrapped
   // in ImageObject — an SVG here fails rich-result validation.
@@ -30,7 +30,7 @@ export const ORGANIZATION = {
     height: 162,
   },
   description:
-    "Boost Web Digital is a healthcare-only marketing agency that gets medical practices named by AI search engines like ChatGPT, Google AI Overviews, Perplexity and Gemini, alongside traditional healthcare SEO.",
+    "Boost Web Digital is a digital marketing agency offering SEO, technical SEO, answer engine optimization (AEO), generative engine optimization (GEO), Google Ads, Meta Ads and SEO-friendly web design for growing brands worldwide.",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Amritsar",
@@ -46,12 +46,15 @@ export const ORGANIZATION = {
   // one place a platform gets confirmed, so they can't drift apart.
   sameAs: getConfirmedSocialLinks().map((link) => link.url),
   knowsAbout: [
-    "healthcare marketing",
+    "search engine optimization",
+    "technical SEO",
+    "answer engine optimization",
     "generative engine optimization",
     "AI search visibility",
-    "medical SEO",
-    "healthcare reputation management",
-    "hair transplant marketing",
+    "performance marketing",
+    "Google Ads",
+    "Meta Ads",
+    "web design",
   ],
 };
 

@@ -1,36 +1,22 @@
-// PRE-LAUNCH GATE
-// Sections: LogoMarquee, ReviewPlatforms, Testimonials contain
-// [SQUARE BRACKET] placeholders. Before this page is linked in the nav
-// or submitted to Search Console, either replace them with real,
-// verifiable content or remove the sections.
-// Check with: grep -rn "\[" src/app/contact/
-
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { ORGANIZATION, breadcrumb, faqPage } from "@/lib/schema";
-import { FAQ_ITEMS } from "@/lib/contact-faq";
-import { ContactHero } from "@/components/contact/ContactHero";
-
-// Below-the-fold — code-split so mounting them (each pulls in its own
-// Reveal/motion instances, and TestimonialCarousel/ContactFaq are full
-// client components) isn't part of the same synchronous commit as the
-// above-the-fold Hero on a route change. Still server-rendered (no
-// `ssr: false`), so markup/SEO/appearance are unchanged — only the mount
-// timing on the client is deferred.
-const ContactLogoMarquee = dynamic(() => import("@/components/contact/ContactLogoMarquee").then((m) => m.ContactLogoMarquee));
-const ReviewPlatforms = dynamic(() => import("@/components/contact/ReviewPlatforms").then((m) => m.ReviewPlatforms));
-const TestimonialCarousel = dynamic(() => import("@/components/contact/TestimonialCarousel").then((m) => m.TestimonialCarousel));
-const ContactFaq = dynamic(() => import("@/components/contact/ContactFaq").then((m) => m.ContactFaq));
+import { FaqList, PageHero, Shell } from "@/components/lighter/ui";
+import { ContactView } from "@/components/lighter/contact";
 
 const SITE_URL = "https://boostwebdigital.com";
 const CONTACT_URL = `${SITE_URL}/contact/`;
-
-const TITLE = "Contact Us | Boost Web Digital";
+const TITLE = "Contact Boost Web Digital | Get a Free Growth Audit";
 const DESCRIPTION =
-  "Tell us about your practice and we'll respond within 12 hours. No account managers — you talk directly to the founder.";
+  "Tell us about your brand and goals. We reply within one business day with questions or a time for a short call, plus a free SEO, AI visibility and ads audit.";
+
+const FAQS = [
+  { q: "How quickly will you reply?", a: "Within one business day. You'll also get an automatic confirmation email as soon as you send the form." },
+  { q: "What happens on the first call?", a: "We ask about your business, goals and current marketing, then walk you through what we found in your free audit and what we'd do first. No hard sell." },
+  { q: "Do you work with clients outside India?", a: "Yes. We work with brands worldwide, priced in USD, and schedule calls around your time zone." },
+  { q: "Do you offer white-label services for agencies?", a: "Yes. We deliver SEO, AEO and GEO under your brand, with reports you can send to your clients as your own. Pick \"White-label partnership\" in the form." },
+  { q: "Is there a minimum contract?", a: "No. Plans are month to month with no setup fee, and ad accounts, websites and data always stay in your name." },
+];
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -40,40 +26,39 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  const contactPage = {
-    "@type": "ContactPage",
-    "@id": `${CONTACT_URL}#webpage`,
-    url: CONTACT_URL,
-    name: TITLE,
-    description: DESCRIPTION,
-    about: { "@id": ORGANIZATION["@id"] },
-  };
-
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZATION,
-      contactPage,
+      {
+        "@type": "ContactPage",
+        "@id": `${CONTACT_URL}#webpage`,
+        url: CONTACT_URL,
+        name: TITLE,
+        description: DESCRIPTION,
+        about: { "@id": ORGANIZATION["@id"] },
+      },
       breadcrumb([
         { name: "Home", url: SITE_URL },
         { name: "Contact", url: CONTACT_URL },
       ]),
-      faqPage(FAQ_ITEMS.map(({ question, answer }) => ({ question, answer }))),
+      faqPage(FAQS.map((f) => ({ question: f.q, answer: f.a }))),
     ],
   };
 
   return (
-    <>
+    <Shell>
       <JsonLd data={graph} />
-      <Navbar />
-      <main>
-        <ContactHero />
-        <ContactLogoMarquee />
-        <ReviewPlatforms />
-        <TestimonialCarousel />
-        <ContactFaq />
-      </main>
-      <Footer />
-    </>
+      <PageHero
+        eyebrow="Contact"
+        title="Let's grow your brand"
+        sub="Tell us what you're working on. We reply within one business day, and every enquiry gets a free growth audit."
+        crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+        primary={{ label: "Email Us", href: "mailto:contact@boostwebdigital.com" }}
+        secondary={null}
+      />
+      <ContactView />
+      <FaqList faqs={FAQS} title="Before you get in touch" />
+    </Shell>
   );
 }
