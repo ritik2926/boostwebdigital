@@ -5,12 +5,14 @@
  * Same look and motion as the homepage (LighterHome.tsx) and lighter.css.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import "./lighter.css";
 import type { IconName, ServiceContent } from "@/content/services";
+import type { ServiceExtra } from "@/content/services-extra";
+import { ServiceDashboard } from "./dashboards";
 
 export const EASE = [0.22, 0.61, 0.36, 1] as const;
 
@@ -396,7 +398,7 @@ export function CtaBand({
   );
 }
 
-export function ServiceCard({ s, delay = 0 }: { s: Pick<ServiceContent, "slug" | "short" | "card" | "icon">; delay?: number }) {
+export function ServiceCard({ s, tag, delay = 0 }: { s: Pick<ServiceContent, "slug" | "short" | "card" | "icon">; tag?: string; delay?: number }) {
   return (
     <FadeUp delay={delay}>
       <Link
@@ -408,6 +410,7 @@ export function ServiceCard({ s, delay = 0 }: { s: Pick<ServiceContent, "slug" |
           <Icon name={s.icon} />
         </span>
         <h3 className="relative mt-10 text-xl font-medium tracking-tight">{s.short}</h3>
+        {tag && <p className="relative mt-1 text-sm text-[var(--lh-muted)] group-hover:text-white/60">{tag}</p>}
         <p className="relative mt-3 flex-1 text-sm leading-relaxed text-[var(--lh-muted)] group-hover:text-white/75">{s.card}</p>
         <span className="relative mt-6 inline-flex items-center gap-1.5 text-sm font-medium">
           Learn more <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -427,8 +430,82 @@ export function SectionHead({ pill, title, sub, center = false }: { pill: string
   );
 }
 
+const SERVICE_FILTERS = [
+  { label: "All", slugs: null },
+  { label: "Rank on Google", slugs: ["seo", "technical-seo"] },
+  { label: "Get cited by AI", slugs: ["answer-engine-optimization", "generative-engine-optimization"] },
+  { label: "Paid ads", slugs: ["performance-marketing", "google-ads", "meta-ads"] },
+  { label: "Website", slugs: ["web-design"] },
+] as const;
+
+/** Homepage-style services grid with filter chips (services hub). */
+export function ServicesGrid({ services, tags }: { services: ServiceContent[]; tags: Record<string, string> }) {
+  const [filter, setFilter] = useState(0);
+  const f = SERVICE_FILTERS[filter];
+  const shown = f.slugs ? services.filter((s) => (f.slugs as readonly string[]).includes(s.slug)) : services;
+  return (
+    <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+      <SectionHead
+        pill="All services"
+        title="SEO, AEO, GEO & performance marketing services"
+        sub="Pick a single service or combine them into one full-funnel growth plan."
+        center
+      />
+      <div className="mt-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter services">
+        {SERVICE_FILTERS.map((x, i) => (
+          <button
+            key={x.label}
+            type="button"
+            onClick={() => setFilter(i)}
+            aria-pressed={filter === i}
+            className={`rounded-lg px-3.5 py-2 text-sm transition-colors ${filter === i ? "bg-[#0b0b10] text-white" : "bg-[var(--lh-bg)] text-[var(--lh-muted)] hover:text-[var(--lh-ink)]"}`}
+          >
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <motion.div layout className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout">
+          {shown.map((s) => (
+            <motion.div key={s.slug} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: EASE }}>
+              <ServiceCard s={s} tag={tags[s.slug]} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+    </section>
+  );
+}
+
+/** Month-by-month timeline whose line fills as you scroll. */
+function Timeline({ items }: { items: ServiceExtra["timeline"] }) {
+  const ref = useRef<HTMLOListElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 55%"] });
+  const fill = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0, 1]);
+  return (
+    <ol ref={ref} className="relative mt-12 flex flex-col gap-8 pl-10">
+      <span aria-hidden className="absolute bottom-2 left-[11px] top-2 w-0.5 rounded-full bg-[var(--lh-line)]" />
+      <motion.span aria-hidden style={{ scaleY: fill }} className="lh-gradient absolute bottom-2 left-[11px] top-2 w-0.5 origin-top rounded-full" />
+      {items.map((t) => (
+        <li key={t.when} className="relative">
+          <span aria-hidden className="absolute -left-10 top-1 grid h-6 w-6 place-items-center rounded-full bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.1)]">
+            <span className="h-2 w-2 rounded-full bg-[var(--lh-brand)]" />
+          </span>
+          <FadeUp>
+            <p className="text-sm text-[var(--lh-muted)]">{t.when}</p>
+            <h3 className="mt-1 text-xl font-medium tracking-tight">{t.title}</h3>
+            <p className="mt-2 max-w-xl leading-relaxed text-[var(--lh-muted)]">{t.body}</p>
+          </FadeUp>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Full service page body (everything between Nav and Footer). */
-export function ServiceView({ s, related }: { s: ServiceContent; related: ServiceContent[] }) {
+export function ServiceView({ s, x, related, relatedTags }: { s: ServiceContent; x: ServiceExtra; related: ServiceContent[]; relatedTags: Record<string, string> }) {
+  const faqs = [...s.faqs, ...x.extraFaqs];
   return (
     <>
       <PageHero
@@ -438,19 +515,22 @@ export function ServiceView({ s, related }: { s: ServiceContent; related: Servic
         crumbs={[{ label: "Home", href: "/" }, { label: "Services", href: "/services/" }, { label: s.short }]}
       />
 
-      {/* What is */}
+      <ServiceDashboard slug={s.slug} />
+
+      {/* Overview */}
       <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-16 sm:py-24">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-start">
           <FadeUp>
             <span className="lh-pill">Overview</span>
             <h2 className="mt-6 text-[2.2rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3.2rem]">{s.whatIs.title}</h2>
+            <p className="mt-4 text-lg text-[var(--lh-ink)]">{x.tagline}.</p>
             <div className="mt-6 space-y-4 text-[var(--lh-muted)] sm:text-lg">
-              {s.whatIs.paragraphs.map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
+              {[...s.whatIs.paragraphs, ...x.moreWhatIs].map((p) => (
+                <p key={p.slice(0, 32)}>{p}</p>
               ))}
             </div>
           </FadeUp>
-          <FadeUp delay={0.12}>
+          <FadeUp delay={0.12} className="lg:sticky lg:top-28">
             <div className="lh-gradient relative overflow-hidden rounded-[28px] p-7 text-white">
               <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:18px_18px]" />
               <BrandMark variant="inverse" className="relative h-11 w-11" />
@@ -465,6 +545,24 @@ export function ServiceView({ s, related }: { s: ServiceContent; related: Servic
               </ul>
             </div>
           </FadeUp>
+        </div>
+      </section>
+
+      {/* Problems */}
+      <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+        <SectionHead pill="Problems we solve" title={`Common ${s.short} problems we fix`} />
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
+          {x.problems.map((p, i) => (
+            <FadeUp key={p.title} delay={(i % 2) * 0.08}>
+              <div className="flex h-full gap-5 rounded-[24px] bg-[var(--lh-bg)] p-7">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-sm font-medium text-[var(--lh-brand)] shadow-sm">0{i + 1}</span>
+                <div>
+                  <h3 className="text-xl font-medium tracking-tight">{p.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--lh-muted)]">{p.body}</p>
+                </div>
+              </div>
+            </FadeUp>
+          ))}
         </div>
       </section>
 
@@ -507,7 +605,49 @@ export function ServiceView({ s, related }: { s: ServiceContent; related: Servic
         </div>
       </section>
 
-      {/* Process */}
+      {/* Platforms + comparison */}
+      <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+        <SectionHead pill="Platforms" title="Platforms and tools we work with" />
+        <FadeUp className="mt-8 flex flex-wrap gap-2">
+          {x.platforms.map((p) => (
+            <span key={p} className="rounded-full bg-white px-4 py-2 text-sm shadow-[0_0_0_1px_rgba(11,11,16,0.08)]">
+              {p}
+            </span>
+          ))}
+        </FadeUp>
+        <FadeUp className="mt-16">
+          <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">Boost Web Digital vs a typical agency</h3>
+          <div className="mt-6 overflow-x-auto rounded-[24px] bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.06)]">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--lh-line)]">
+                  <th scope="col" className="px-6 py-4 font-normal text-[var(--lh-muted)]">
+                    <span className="sr-only">Area</span>
+                  </th>
+                  <th scope="col" className="px-6 py-4 font-medium text-[var(--lh-brand)]">Boost Web Digital</th>
+                  <th scope="col" className="px-6 py-4 font-normal text-[var(--lh-muted)]">Typical agency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {x.compare.map((r) => (
+                  <tr key={r.label} className="border-b border-[var(--lh-line)] last:border-0">
+                    <th scope="row" className="px-6 py-4 font-medium">{r.label}</th>
+                    <td className="px-6 py-4">
+                      <span className="flex items-start gap-2">
+                        <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lh-brand)]" />
+                        {r.us}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-[var(--lh-muted)]">{r.typical}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </FadeUp>
+      </section>
+
+      {/* Process + timeline */}
       <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <div className="lg:sticky lg:top-28 lg:self-start">
@@ -515,7 +655,7 @@ export function ServiceView({ s, related }: { s: ServiceContent; related: Servic
             <h2 className="mt-6 text-[2.4rem] font-normal leading-[1.02] tracking-[-0.045em] sm:text-[3.6rem]">
               How we deliver
               <br />
-              <span className="text-[#9a9aa4]">{s.short.toLowerCase()}</span>
+              <span className="text-[#9a9aa4]">{s.short}</span>
             </h2>
           </div>
           <div className="flex flex-col gap-4">
@@ -530,37 +670,51 @@ export function ServiceView({ s, related }: { s: ServiceContent; related: Servic
             ))}
           </div>
         </div>
+        <div className="mt-20 border-t border-[var(--lh-line)] pt-16">
+          <SectionHead pill="Timeline" title="What to expect, month by month" />
+          <Timeline items={x.timeline} />
+        </div>
       </section>
 
-      {/* Pricing nudge */}
-      <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-16 sm:px-12">
-        <FadeUp className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-          <div>
+      {/* Cost factors */}
+      <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+          <FadeUp>
             <span className="lh-pill">Pricing</span>
-            <h2 className="mt-5 max-w-xl text-[2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">Simple monthly plans. No lock-in contracts.</h2>
-            <p className="mt-4 max-w-lg text-[var(--lh-muted)]">
-              {s.short} is available on its own or as part of a combined plan. No setup fee, and you can cancel any month.
+            <h2 className="mt-6 text-[2.2rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3rem]">What affects the cost of {s.short}?</h2>
+            <p className="mt-5 max-w-sm text-[var(--lh-muted)]">
+              Every plan is month to month with no setup fee. These are the things that move the price up or down.
             </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/pricing/" className="lh-btn-light">
+                <Roll>View Pricing</Roll>
+              </Link>
+              <Link href="/contact/" className="lh-btn-dark">
+                <Roll>Get a Quote</Roll>
+              </Link>
+            </div>
+          </FadeUp>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {x.costFactors.map((c, i) => (
+              <FadeUp key={c.title} delay={(i % 2) * 0.08}>
+                <div className="h-full rounded-[24px] bg-white p-7 shadow-[0_0_0_1px_rgba(11,11,16,0.06)]">
+                  <h3 className="text-lg font-medium tracking-tight">{c.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--lh-muted)]">{c.body}</p>
+                </div>
+              </FadeUp>
+            ))}
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/pricing/" className="lh-btn-light">
-              <Roll>View Pricing</Roll>
-            </Link>
-            <Link href="/contact/" className="lh-btn-dark">
-              <Roll>Get a Free Audit</Roll>
-            </Link>
-          </div>
-        </FadeUp>
+        </div>
       </section>
 
-      <FaqList faqs={s.faqs} title={`${s.short} questions, answered`} />
+      <FaqList faqs={faqs} title={`${s.short} questions, answered`} />
 
       {/* Related */}
       <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12">
         <SectionHead pill="Related services" title="Services that work well together" />
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {related.map((r, i) => (
-            <ServiceCard key={r.slug} s={r} delay={i * 0.06} />
+            <ServiceCard key={r.slug} s={r} tag={relatedTags[r.slug]} delay={i * 0.06} />
           ))}
         </div>
       </section>
