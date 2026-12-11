@@ -1,9 +1,13 @@
 "use client";
 
 /**
- * Interactive dashboard graphics for inner pages, in the same style as the
- * homepage Dashboard (LighterHome.tsx). Every number here is SAMPLE DATA and
- * every dashboard is labelled "Illustrative dashboard · sample data".
+ * Realistic, interactive product-style mockups for the service pages, services
+ * hub and About page: a search performance report, page indexing report, a
+ * results page with an AI Overview, an AI chat answer, an ads campaigns view,
+ * an ads manager table with ad preview and a page speed report.
+ *
+ * Every number is SAMPLE DATA and every mockup is labelled
+ * "Illustrative dashboard · sample data". No third-party logos are used.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -11,48 +15,38 @@ import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
-const RANGES = ["7D", "30D", "90D"] as const;
-type Range = (typeof RANGES)[number];
-const RANGE_IDX: Record<Range, number> = { "7D": 0, "30D": 1, "90D": 2 };
-
-type Kpi = { k: string; v: [number, number, number]; prefix?: string; suffix?: string; decimals?: number; d: string };
-type View = { label: string; unit: string; seed: number };
-
-export interface DashboardConfig {
-  title: string;
-  views: View[];
-  kpis: Kpi[];
-  panel: React.ReactNode;
-}
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Shared helpers
 // ---------------------------------------------------------------------------
 
 /** Deterministic upward-trending sample series (same on server and client). */
-function series(seed: number, range: Range): number[] {
-  const n = 12;
-  const growth = range === "7D" ? 0.25 : range === "30D" ? 0.6 : 1.2;
+function series(seed: number, n = 28, growth = 0.9): number[] {
   const out: number[] = [];
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1);
-    const wobble = Math.sin((i + seed) * 1.7) * 0.07 + Math.cos((i * seed) % 5) * 0.04;
-    out.push(Math.max(0.05, 0.35 + t * growth * 0.5 + wobble));
+    const wobble = Math.sin((i + seed) * 1.3) * 0.06 + Math.cos((i * (seed + 2)) % 7) * 0.035 + (i % 7 === 5 || i % 7 === 6 ? -0.05 : 0);
+    out.push(Math.max(0.05, 0.32 + t * growth * 0.55 + wobble));
   }
   return out;
 }
+
+const DAYS = Array.from({ length: 28 }, (_, i) => {
+  const d = new Date(Date.UTC(2026, 10, 14 + i));
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+});
 
 function CountUp({ to, prefix = "", suffix = "", decimals = 0 }: { to: number; prefix?: string; suffix?: string; decimals?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
-  const [val, setVal] = useState(reduce ? to : 0);
+  const [val, setVal] = useState(0);
   const from = useRef(0);
-
   useEffect(() => {
     if (!inView) return;
     if (reduce) {
       setVal(to);
+      from.current = to;
       return;
     }
     const start = performance.now();
@@ -60,8 +54,7 @@ function CountUp({ to, prefix = "", suffix = "", decimals = 0 }: { to: number; p
     let raf = 0;
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / 900);
-      const eased = 1 - Math.pow(1 - p, 3);
-      const next = begin + (to - begin) * eased;
+      const next = begin + (to - begin) * (1 - Math.pow(1 - p, 3));
       from.current = next;
       setVal(next);
       if (p < 1) raf = requestAnimationFrame(tick);
@@ -69,539 +62,1148 @@ function CountUp({ to, prefix = "", suffix = "", decimals = 0 }: { to: number; p
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [inView, to, reduce]);
-
-  const text = val.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   return (
     <span ref={ref}>
       {prefix}
-      {text}
+      {val.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
       {suffix}
     </span>
   );
 }
 
-function Chart({ data, unit, label }: { data: number[]; unit: string; label: string }) {
-  const reduce = useReducedMotion();
+type Line = { key: string; data: number[]; color: string; label: string; fmt: (v: number) => string };
+
+/** Multi-line chart with a shared hover crosshair and tooltip. */
+function LineChart({ lines, labels, height = 180, area = true }: { lines: Line[]; labels: string[]; height?: number; area?: boolean }) {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 480;
-  const H = 170;
-  const max = Math.max(...data) * 1.1;
-  const pts = data.map((v, i) => [(i / (data.length - 1)) * W, H - (v / max) * (H - 10)] as const);
-  const line = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const area = `${line} L${W},${H} L0,${H} Z`;
-
-  function onMove(e: React.MouseEvent<SVGSVGElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * W;
-    setHover(Math.min(data.length - 1, Math.max(0, Math.round((x / W) * (data.length - 1)))));
-  }
-
+  const W = 600;
+  const H = height;
+  const n = labels.length;
+  const paths = lines.map((l) => {
+    const max = Math.max(...l.data) * 1.12;
+    const pts = l.data.map((v, i) => [(i / (n - 1)) * W, H - (v / max) * (H - 12) - 4] as const);
+    const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    return { ...l, pts, d, a: `${d} L${W},${H} L0,${H} Z` };
+  });
   return (
     <div className="relative">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="mt-3 h-40 w-full cursor-crosshair"
+        className="h-auto w-full cursor-crosshair"
         role="img"
-        aria-label={`${label} trend, sample data`}
-        onMouseMove={onMove}
+        aria-label="Trend chart, sample data"
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setHover(Math.min(n - 1, Math.max(0, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))));
+        }}
         onMouseLeave={() => setHover(null)}
       >
-        <defs>
-          <linearGradient id={`lhd-${label.replace(/\W/g, "")}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#2b46e0" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#2b46e0" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[40, 80, 120].map((l) => (
-          <line key={l} x1="0" x2={W} y1={l} y2={l} stroke="rgba(11,11,16,0.06)" />
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line key={f} x1="0" x2={W} y1={H * f} y2={H * f} stroke="rgba(11,11,16,0.06)" />
         ))}
-        <motion.path d={area} fill={`url(#lhd-${label.replace(/\W/g, "")})`} animate={{ d: area }} transition={{ duration: 0.6, ease: EASE }} />
-        <motion.path
-          d={line}
-          fill="none"
-          stroke="#2b46e0"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={{ pathLength: reduce ? 1 : 0 }}
-          whileInView={{ pathLength: 1 }}
-          animate={{ d: line }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.4, ease: EASE }}
-        />
-        {hover !== null && (
-          <>
-            <line x1={pts[hover][0]} x2={pts[hover][0]} y1="0" y2={H} stroke="rgba(11,11,16,0.15)" strokeDasharray="3 3" />
-            <circle cx={pts[hover][0]} cy={pts[hover][1]} r="5" fill="#fff" stroke="#2b46e0" strokeWidth="2.5" />
-          </>
-        )}
+        <AnimatePresence>
+          {paths.map((p) => (
+            <motion.g key={p.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+              {area && paths.length === 1 && <path d={p.a} fill={p.color} opacity="0.08" />}
+              <motion.path
+                d={p.d}
+                fill="none"
+                stroke={p.color}
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                initial={{ pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.2, ease: EASE }}
+              />
+              {hover !== null && <circle cx={p.pts[hover][0]} cy={p.pts[hover][1]} r="4.5" fill="#fff" stroke={p.color} strokeWidth="2.5" />}
+            </motion.g>
+          ))}
+        </AnimatePresence>
+        {hover !== null && <line x1={(hover / (n - 1)) * W} x2={(hover / (n - 1)) * W} y1="0" y2={H} stroke="rgba(11,11,16,0.18)" />}
       </svg>
-      {hover !== null && (
+      {hover !== null && lines.length > 0 && (
         <div
-          className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg bg-[#0b0b10] px-2.5 py-1.5 text-[11px] text-white shadow-lg"
-          style={{ left: `${(pts[hover][0] / W) * 100}%` }}
+          className="pointer-events-none absolute top-1 z-10 min-w-[130px] -translate-x-1/2 rounded-lg bg-white px-3 py-2 text-[11px] shadow-[0_8px_30px_rgba(11,11,16,0.15)] ring-1 ring-black/5"
+          style={{ left: `${Math.min(85, Math.max(15, (hover / (n - 1)) * 100))}%` }}
         >
-          {Math.round(data[hover] * 1000).toLocaleString("en-US")} {unit}
+          <p className="mb-1 font-medium text-[var(--lh-ink)]">{labels[hover]}</p>
+          {lines.map((l) => (
+            <p key={l.key} className="flex items-center justify-between gap-3 text-[var(--lh-muted)]">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ background: l.color }} />
+                {l.label}
+              </span>
+              <span className="font-medium text-[var(--lh-ink)]">{l.fmt(l.data[hover])}</span>
+            </p>
+          ))}
         </div>
       )}
     </div>
   );
 }
 
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-full px-3 py-1 text-[11px] transition-colors ${active ? "bg-[#0b0b10] text-white" : "bg-[var(--lh-bg)] text-[var(--lh-muted)] hover:text-[var(--lh-ink)]"}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onClick} className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${on ? "bg-[#1a73e8]" : "bg-black/20"}`}>
+      <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${on ? "left-3.5" : "left-0.5"}`} />
+    </button>
+  );
+}
+
 // ---------------------------------------------------------------------------
-// Frame
+// "See it with your brand": visitors type their site and every mockup uses it
 // ---------------------------------------------------------------------------
 
-export function DashboardFrame({ config }: { config: DashboardConfig }) {
+type Brand = { domain: string; name: string; handle: string; custom: boolean };
+const DEFAULT_BRAND: Brand = { domain: "yourbrand.com", name: "YourBrand", handle: "yourbrand", custom: false };
+const BRAND_KEY = "bwd-brand";
+
+function toBrand(raw: string): Brand | null {
+  const domain = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split(/[/?#\s]/)[0];
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain) || domain.length > 60) return null;
+  const handle = domain.split(".")[0];
+  const name = handle
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+  return { domain, name, handle, custom: true };
+}
+
+function useBrand(): Brand {
+  const [brand, setBrand] = useState<Brand>(DEFAULT_BRAND);
+  useEffect(() => {
+    const read = () => {
+      try {
+        const v = localStorage.getItem(BRAND_KEY);
+        setBrand((v && toBrand(v)) || DEFAULT_BRAND);
+      } catch {
+        setBrand(DEFAULT_BRAND);
+      }
+    };
+    read();
+    window.addEventListener("bwd-brand", read);
+    return () => window.removeEventListener("bwd-brand", read);
+  }, []);
+  return brand;
+}
+
+function saveBrand(domain: string | null) {
+  try {
+    if (domain) localStorage.setItem(BRAND_KEY, domain);
+    else localStorage.removeItem(BRAND_KEY);
+  } catch {
+    /* storage unavailable: keep the default brand */
+  }
+  window.dispatchEvent(new Event("bwd-brand"));
+}
+
+function BrandBar() {
+  const brand = useBrand();
+  const [val, setVal] = useState("");
+  const [err, setErr] = useState(false);
+  return (
+    <div className="relative mx-auto mb-8 max-w-[640px] text-center text-white">
+      <p className="text-sm text-white/80">{brand.custom ? "Here's what growth could look like for" : "Picture this for your business"}</p>
+      <AnimatePresence mode="wait">
+        {brand.custom ? (
+          <motion.div key="set" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 flex flex-wrap items-center justify-center gap-3">
+            <span className="text-[1.6rem] font-medium tracking-[-0.02em] sm:text-[2rem]">{brand.domain}</span>
+            <button type="button" onClick={() => saveBrand(null)} className="rounded-full bg-white/15 px-3 py-1 text-xs backdrop-blur hover:bg-white/25">
+              Change
+            </button>
+          </motion.div>
+        ) : (
+          <motion.form
+            key="form"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const b = toBrand(val);
+              if (!b) return setErr(true);
+              setErr(false);
+              saveBrand(b.domain);
+            }}
+            className="mx-auto mt-3 flex max-w-[460px] items-center gap-2 rounded-full bg-white p-1.5 shadow-xl"
+          >
+            <label htmlFor="bwd-brand-input" className="sr-only">
+              Your website
+            </label>
+            <input
+              id="bwd-brand-input"
+              value={val}
+              onChange={(e) => {
+                setVal(e.target.value);
+                setErr(false);
+              }}
+              placeholder="yourwebsite.com"
+              autoComplete="url"
+              className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-[#0b0b10] outline-none placeholder:text-[#9a9aa4]"
+            />
+            <button type="submit" className="shrink-0 rounded-full bg-[#0b0b10] px-4 py-2 text-sm text-white">
+              Show my growth
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+      {err && <p className="mt-2 text-xs text-white">Enter a website like yourwebsite.com</p>}
+      <p className="mt-2 text-[11px] text-white/60">An illustrative example, not your real data.</p>
+    </div>
+  );
+}
+
+/** Gradient band + browser window that scales up on scroll. */
+function Showcase({ url, side, children }: { url: string; side?: React.ReactNode; children: React.ReactNode }) {
+  const brand = useBrand();
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
   const scale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.92, 1]);
   const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [70, 0]);
-  const [range, setRange] = useState<Range>("30D");
-  const [view, setView] = useState(0);
-  const v = config.views[view];
-  const data = useMemo(() => series(v.seed, range), [v.seed, range]);
-
   return (
-    <section ref={ref} className="lh-gradient relative mx-auto mt-4 max-w-[1200px] overflow-hidden rounded-[32px] px-4 pt-10 sm:px-12 sm:pt-16">
+    <section ref={ref} className="lh-gradient relative mx-auto mt-4 max-w-[1200px] overflow-hidden rounded-[32px] px-3 pt-10 sm:px-12 sm:pt-16">
       <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:18px_18px]" />
-      <motion.div style={{ scale, y }} className="relative mx-auto max-w-[920px]">
-        <div aria-hidden className="mx-auto h-6 w-[88%] rounded-t-3xl bg-white/40" />
-        <div aria-hidden className="mx-auto h-6 w-[94%] rounded-t-3xl bg-white/60" />
-        <div className="grid grid-cols-1 gap-3 rounded-t-3xl bg-[#f6f7fb] p-3 text-left shadow-2xl sm:grid-cols-[170px_1fr]">
-          <aside className="hidden flex-col gap-1 rounded-2xl bg-[#0b0b10] p-4 text-sm text-white/70 sm:flex">
-            <Image src="/logo/logo-dark.svg" alt="" width={973} height={330} unoptimized className="mb-4 h-8 w-auto self-start" />
-            {config.views.map((m, i) => (
-              <button
-                key={m.label}
-                type="button"
-                onClick={() => setView(i)}
-                aria-pressed={i === view}
-                className={`rounded-lg px-3 py-2 text-left transition-colors ${i === view ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </aside>
-          <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-              <div>
-                <p className="text-lg font-medium sm:text-xl">{config.title}</p>
-                <p className="text-xs text-[var(--lh-muted)]">Illustrative dashboard · sample data</p>
-              </div>
-              <div className="flex rounded-full bg-white p-1 shadow-sm" role="group" aria-label="Date range">
-                {RANGES.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setRange(r)}
-                    aria-pressed={r === range}
-                    className={`rounded-full px-3 py-1 text-xs transition-colors ${r === range ? "bg-[#0b0b10] text-white" : "text-[var(--lh-muted)] hover:text-[var(--lh-ink)]"}`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {/* mobile view switcher (sidebar is hidden on small screens) */}
-            <div className="flex gap-2 overflow-x-auto px-1 sm:hidden">
-              {config.views.map((m, i) => (
-                <button
-                  key={m.label}
-                  type="button"
-                  onClick={() => setView(i)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs ${i === view ? "bg-[#0b0b10] text-white" : "bg-white text-[var(--lh-muted)]"}`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {config.kpis.map((s) => (
-                <div key={s.k} className="rounded-2xl bg-white p-3">
-                  <p className="text-[11px] text-[var(--lh-muted)]">{s.k}</p>
-                  <p className="mt-1 text-lg font-medium">
-                    <CountUp to={s.v[RANGE_IDX[range]]} prefix={s.prefix} suffix={s.suffix} decimals={s.decimals} />
-                    <span className="ml-1.5 rounded-md bg-[#d8f7ef] px-1.5 py-0.5 text-[10px] text-[#0c7a5c]">{s.d}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_230px]">
-              <div className="rounded-2xl bg-white p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium">{v.label}</p>
-                  <p className="text-[11px] text-[var(--lh-muted)]">Hover the chart</p>
-                </div>
-                <Chart data={data} unit={v.unit} label={v.label} />
-              </div>
-              <div className="min-w-0">{config.panel}</div>
-            </div>
+      <BrandBar />
+      <motion.div style={{ scale, y }} className="relative mx-auto max-w-[980px]">
+        <div aria-hidden className="mx-auto h-5 w-[88%] rounded-t-3xl bg-white/40" />
+        <div aria-hidden className="mx-auto h-5 w-[94%] rounded-t-3xl bg-white/60" />
+        <div className="overflow-hidden rounded-t-[22px] bg-white text-left text-[var(--lh-ink)] shadow-2xl">
+          <div className="flex items-center gap-3 border-b border-black/5 bg-[#f6f7fb] px-4 py-2.5">
+            <span className="flex gap-1.5" aria-hidden>
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+            </span>
+            <span className="flex-1 truncate rounded-md bg-white px-3 py-1 text-center text-[11px] text-[var(--lh-muted)] ring-1 ring-black/5">{url.replace("yourbrand.com", brand.domain)}</span>
+            <span className="hidden text-[10px] text-[var(--lh-muted)] sm:block">{brand.custom ? "Illustrative example · not real data" : "Illustrative dashboard · sample data"}</span>
           </div>
+          <div className={side ? "grid grid-cols-1 md:grid-cols-[1fr_260px]" : ""}>
+            <div className="min-w-0 p-4 sm:p-6">{children}</div>
+            {side && <div className="border-t border-black/5 bg-[#fafafc] p-4 sm:p-5 md:border-l md:border-t-0">{side}</div>}
+          </div>
+          <p className="border-t border-black/5 px-4 py-2 text-[10px] text-[var(--lh-muted)] sm:hidden">Illustrative dashboard · sample data</p>
         </div>
       </motion.div>
     </section>
   );
 }
 
+const k = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}K` : `${Math.round(v)}`);
+
 // ---------------------------------------------------------------------------
-// Side panels (one per service)
+// SEO — search performance report
 // ---------------------------------------------------------------------------
 
-function PanelCard({ title, children, dark = false }: { title: string; children: React.ReactNode; dark?: boolean }) {
-  return (
-    <div className={`h-full rounded-2xl p-4 ${dark ? "lh-gradient text-white" : "bg-white"}`}>
-      <p className={`text-xs ${dark ? "text-white/80" : "text-[var(--lh-muted)]"}`}>{title}</p>
-      <div className="mt-3">{children}</div>
-    </div>
-  );
-}
+const SC_METRICS = [
+  { key: "clicks", label: "Total clicks", color: "#1a73e8", total: [5420, 21840, 64300], scale: 780, fmt: (v: number) => k(v * 780) },
+  { key: "impr", label: "Total impressions", color: "#5e35b1", total: [182000, 735000, 2140000], scale: 26200, fmt: (v: number) => k(v * 26200) },
+  { key: "ctr", label: "Average CTR", color: "#00897b", total: [3.0, 3.0, 3.0], scale: 3.1, fmt: (v: number) => `${(v * 3.4).toFixed(1)}%` },
+  { key: "pos", label: "Average position", color: "#e8710a", total: [9.8, 8.4, 7.1], scale: 10, fmt: (v: number) => (14 - v * 8).toFixed(1) },
+];
 
-function KeywordTable() {
-  const rows = [
-    { k: "seo agency", p: 4, c: 3 },
-    { k: "seo services pricing", p: 2, c: 5 },
-    { k: "technical seo audit", p: 6, c: 4 },
-    { k: "aeo vs seo", p: 1, c: 2 },
-  ];
-  return (
-    <PanelCard title="Keyword positions">
-      <ul className="flex flex-col gap-2 text-xs">
-        {rows.map((r) => (
-          <li key={r.k} className="flex items-center justify-between gap-2 rounded-lg bg-[var(--lh-bg)] px-2.5 py-2">
-            <span className="truncate">{r.k}</span>
-            <span className="shrink-0 font-medium">
-              #{r.p} <span className="text-[#0c7a5c]">▲{r.c}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </PanelCard>
-  );
-}
+const QUERIES = [
+  ["seo agency", 2140, 41200, 5.2, 4.1],
+  ["answer engine optimization", 1610, 18900, 8.5, 2.3],
+  ["technical seo audit", 1180, 22400, 5.3, 3.8],
+  ["generative engine optimization", 940, 12100, 7.8, 2.9],
+  ["seo services pricing", 720, 19800, 3.6, 6.4],
+] as const;
 
-function FixChecklist() {
-  const [done, setDone] = useState<boolean[]>([true, true, false, false, false]);
-  const items = ["Fix redirect chains", "Add canonical tags", "Compress hero images", "Remove noindex on /blog/", "Add Organization schema"];
-  const count = done.filter(Boolean).length;
+const PAGES = [
+  ["/services/seo/", 3920, 88200, 4.4, 4.6],
+  ["/blog/what-is-aeo/", 2510, 40100, 6.3, 3.1],
+  ["/services/technical-seo/", 1460, 30700, 4.8, 5.2],
+  ["/", 1210, 25400, 4.8, 3.9],
+  ["/services/generative-engine-optimization/", 990, 15800, 6.3, 3.4],
+] as const;
+
+function SearchPerformance() {
+  const b = useBrand();
+  const [on, setOn] = useState<Record<string, boolean>>({ clicks: true, impr: true, ctr: false, pos: false });
+  const [range, setRange] = useState(1);
+  const [tab, setTab] = useState<"q" | "p">("q");
+  const lines: Line[] = SC_METRICS.filter((m) => on[m.key]).map((m, i) => ({
+    key: m.key,
+    label: m.label.replace("Total ", "").replace("Average ", ""),
+    color: m.color,
+    data: series(3 + i * 4 + range, 28, 0.6 + range * 0.3),
+    fmt: m.fmt,
+  }));
+  const rows = tab === "p" ? PAGES : b.custom ? QUERIES.map((q, i) => [[b.handle, `${b.handle} reviews`, `${b.handle} near me`, `${b.handle} pricing`, `best ${b.handle} alternative`][i], q[1], q[2], q[3], q[4]] as const) : QUERIES;
   return (
-    <PanelCard title={`Fix checklist · ${count}/${items.length}`}>
-      <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-[var(--lh-bg)]">
-        <motion.div className="h-full rounded-full bg-[#2b46e0]" animate={{ width: `${(count / items.length) * 100}%` }} transition={{ duration: 0.4, ease: EASE }} />
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-lg font-medium">Search performance</p>
+          <p className="text-xs text-[var(--lh-muted)]">Search type: Web · {b.domain}</p>
+        </div>
+        <div className="flex gap-1.5">
+          {["7 days", "28 days", "3 months"].map((r, i) => (
+            <Pill key={r} active={range === i} onClick={() => setRange(i)}>
+              {r}
+            </Pill>
+          ))}
+        </div>
       </div>
-      <ul className="flex flex-col gap-1.5 text-xs">
-        {items.map((it, i) => (
-          <li key={it}>
-            <button
-              type="button"
-              onClick={() => setDone((d) => d.map((x, j) => (j === i ? !x : x)))}
-              aria-pressed={done[i]}
-              className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[var(--lh-bg)]"
-            >
-              <span className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${done[i] ? "border-[#2b46e0] bg-[#2b46e0] text-white" : "border-black/20"}`}>
-                {done[i] && "✓"}
-              </span>
-              <span className={done[i] ? "text-[var(--lh-muted)] line-through" : ""}>{it}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </PanelCard>
-  );
-}
-
-const ANSWER = "Answer engine optimization (AEO) structures your content so AI Overviews and assistants can quote it as the direct answer.";
-
-function TypingAnswer() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  const [n, setN] = useState(reduce ? ANSWER.length : 0);
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const id = setInterval(() => setN((x) => (x >= ANSWER.length ? x : x + 2)), 28);
-    return () => clearInterval(id);
-  }, [inView, reduce]);
-  return (
-    <div ref={ref} className="h-full">
-      <PanelCard title="AI answer preview" dark>
-        <p className="rounded-lg bg-white/15 px-2.5 py-1.5 text-xs">What is AEO?</p>
-        <p className="mt-3 min-h-[5.5rem] text-xs leading-relaxed">
-          {ANSWER.slice(0, n)}
-          {n < ANSWER.length && <span className="ml-0.5 inline-block h-3 w-1 animate-pulse bg-white align-middle" />}
-        </p>
-        <p className="mt-2 text-[10px] text-white/70">Source: yourbrand.com</p>
-      </PanelCard>
-    </div>
-  );
-}
-
-function MentionBars() {
-  const rows = [
-    { k: "ChatGPT", v: 72 },
-    { k: "Perplexity", v: 58 },
-    { k: "Gemini", v: 44 },
-    { k: "AI Overviews", v: 63 },
-  ];
-  return (
-    <PanelCard title="Mentions by AI engine">
-      <ul className="flex flex-col gap-3 text-xs">
-        {rows.map((r, i) => (
-          <li key={r.k}>
-            <div className="flex justify-between">
-              <span>{r.k}</span>
-              <span className="text-[var(--lh-muted)]">{r.v}%</span>
-            </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--lh-bg)]">
-              <motion.div
-                className="lh-gradient h-full rounded-full"
-                initial={{ width: 0 }}
-                whileInView={{ width: `${r.v}%` }}
-                viewport={{ once: true }}
-                transition={{ duration: 1, ease: EASE, delay: i * 0.1 }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </PanelCard>
-  );
-}
-
-function CampaignTable() {
-  const rows = [
-    { k: "Search · Brand", cpa: "$12", s: "on" },
-    { k: "Search · Services", cpa: "$38", s: "on" },
-    { k: "PMax · Leads", cpa: "$45", s: "on" },
-    { k: "Display · Broad", cpa: "$96", s: "paused" },
-  ];
-  return (
-    <PanelCard title="Campaigns · cost per lead">
-      <ul className="flex flex-col gap-2 text-xs">
-        {rows.map((r) => (
-          <li key={r.k} className="flex items-center justify-between gap-2 rounded-lg bg-[var(--lh-bg)] px-2.5 py-2">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${r.s === "on" ? "bg-[#12b886]" : "bg-black/25"}`} />
-              <span className="truncate">{r.k}</span>
-            </span>
-            <span className="shrink-0 font-medium">{r.cpa}</span>
-          </li>
-        ))}
-      </ul>
-    </PanelCard>
-  );
-}
-
-function CreativeTest() {
-  const variants = [
-    { k: "A", hook: "Problem-led video", ctr: 1.4 },
-    { k: "B", hook: "Customer-style UGC", ctr: 2.3 },
-    { k: "C", hook: "Static offer", ctr: 1.1 },
-  ];
-  const [pick, setPick] = useState(1);
-  const best = variants.reduce((a, b) => (b.ctr > a.ctr ? b : a));
-  return (
-    <PanelCard title="Creative test · CTR">
-      <div className="flex gap-1.5">
-        {variants.map((v, i) => (
+      <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+        {SC_METRICS.map((m) => (
           <button
-            key={v.k}
+            key={m.key}
             type="button"
-            onClick={() => setPick(i)}
-            aria-pressed={pick === i}
-            className={`flex-1 rounded-lg py-1.5 text-xs font-medium ${pick === i ? "bg-[#0b0b10] text-white" : "bg-[var(--lh-bg)]"}`}
+            onClick={() => setOn((o) => ({ ...o, [m.key]: !o[m.key] }))}
+            aria-pressed={on[m.key]}
+            className="rounded-xl p-3 text-left transition-colors"
+            style={on[m.key] ? { background: m.color, color: "#fff" } : { background: "#f4f5f8" }}
           >
-            {v.k}
+            <span className="flex items-center gap-1.5 text-[11px] opacity-90">
+              <span className={`grid h-3 w-3 place-items-center rounded-sm border text-[8px] ${on[m.key] ? "border-white" : "border-black/30"}`}>{on[m.key] && "✓"}</span>
+              {m.label}
+            </span>
+            <span className="mt-1.5 block text-xl font-medium">
+              {m.key === "ctr" ? (
+                <CountUp to={[2.9, 3.0, 3.1][range]} suffix="%" decimals={1} />
+              ) : m.key === "pos" ? (
+                <CountUp to={m.total[range]} decimals={1} />
+              ) : (
+                <CountUp to={m.total[range] / 1000} suffix="K" decimals={1} />
+              )}
+            </span>
           </button>
         ))}
       </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={pick} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }} className="mt-3">
-          <div className="lh-gradient h-14 rounded-lg" aria-hidden />
-          <p className="mt-2 text-xs">{variants[pick].hook}</p>
-          <p className="mt-1 text-xl font-medium">{variants[pick].ctr}% CTR</p>
-          {variants[pick] === best && <span className="mt-1 inline-block rounded-md bg-[#d8f7ef] px-1.5 py-0.5 text-[10px] text-[#0c7a5c]">Winner</span>}
-        </motion.div>
-      </AnimatePresence>
-    </PanelCard>
+      <div className="mt-4">
+        <LineChart lines={lines} labels={DAYS} area={false} />
+      </div>
+      <div className="mt-4 rounded-xl ring-1 ring-black/5">
+        <div className="flex gap-4 border-b border-black/5 px-4 text-xs">
+          {(
+            [
+              ["q", "Queries"],
+              ["p", "Pages"],
+            ] as const
+          ).map(([id, l]) => (
+            <button key={id} type="button" onClick={() => setTab(id)} className={`border-b-2 py-2.5 ${tab === id ? "border-[#1a73e8] text-[#1a73e8]" : "border-transparent text-[var(--lh-muted)]"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[460px] text-left text-[11px]">
+            <thead className="text-[var(--lh-muted)]">
+              <tr>
+                <th className="px-4 py-2 font-normal">{tab === "q" ? "Top queries" : "Top pages"}</th>
+                <th className="px-2 py-2 text-right font-normal">Clicks</th>
+                <th className="px-2 py-2 text-right font-normal">Impressions</th>
+                <th className="px-2 py-2 text-right font-normal">CTR</th>
+                <th className="px-4 py-2 text-right font-normal">Position</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r[0]} className="border-t border-black/5 hover:bg-[#f6f8fc]">
+                  <td className="max-w-[220px] truncate px-4 py-2">{r[0]}</td>
+                  <td className="px-2 py-2 text-right">{r[1].toLocaleString("en-US")}</td>
+                  <td className="px-2 py-2 text-right">{r[2].toLocaleString("en-US")}</td>
+                  <td className="px-2 py-2 text-right">{r[3]}%</td>
+                  <td className="px-4 py-2 text-right">{r[4]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function VitalsRings() {
-  const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
-  const vals = device === "mobile" ? [{ k: "LCP", v: 0.78, t: "2.1s" }, { k: "INP", v: 0.85, t: "140ms" }, { k: "CLS", v: 0.92, t: "0.04" }] : [{ k: "LCP", v: 0.9, t: "1.3s" }, { k: "INP", v: 0.93, t: "80ms" }, { k: "CLS", v: 0.96, t: "0.02" }];
-  const C = 2 * Math.PI * 16;
+// ---------------------------------------------------------------------------
+// Technical SEO — page indexing report
+// ---------------------------------------------------------------------------
+
+const INDEX_ISSUES = [
+  { reason: "Page with redirect", pages: 214 },
+  { reason: "Duplicate without user-selected canonical", pages: 168 },
+  { reason: "Crawled - currently not indexed", pages: 131 },
+  { reason: "Excluded by 'noindex' tag", pages: 76 },
+  { reason: "Not found (404)", pages: 42 },
+];
+
+function PageIndexing() {
+  const b = useBrand();
+  const [fixed, setFixed] = useState<boolean[]>([true, false, false, false, false]);
+  const remaining = INDEX_ISSUES.reduce((s, x, i) => s + (fixed[i] ? 0 : x.pages), 0);
+  const indexed = 1420 + INDEX_ISSUES.reduce((s, x, i) => s + (fixed[i] ? x.pages : 0), 0);
+  const bars = Array.from({ length: 20 }, (_, i) => ({ ind: 0.45 + (i / 19) * 0.4 + Math.sin(i) * 0.02, not: 0.5 - (i / 19) * 0.3 + Math.cos(i * 2) * 0.02 }));
   return (
-    <PanelCard title="Core Web Vitals">
-      <div className="mb-3 flex rounded-full bg-[var(--lh-bg)] p-0.5 text-[11px]">
-        {(["mobile", "desktop"] as const).map((d) => (
-          <button key={d} type="button" onClick={() => setDevice(d)} aria-pressed={device === d} className={`flex-1 rounded-full py-1 capitalize ${device === d ? "bg-white shadow-sm" : "text-[var(--lh-muted)]"}`}>
-            {d}
-          </button>
-        ))}
+    <div>
+      <p className="text-lg font-medium">Page indexing</p>
+      <p className="text-xs text-[var(--lh-muted)]">{b.domain} · All known pages</p>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="rounded-xl bg-[#e6f4ea] p-3">
+          <p className="flex items-center gap-1.5 text-[11px] text-[#137333]">
+            <span className="h-2 w-2 rounded-full bg-[#1e8e3e]" />
+            Indexed
+          </p>
+          <p className="mt-1 text-2xl font-medium">
+            <CountUp to={indexed} />
+          </p>
+        </div>
+        <div className="rounded-xl bg-[#f1f3f4] p-3">
+          <p className="flex items-center gap-1.5 text-[11px] text-[#5f6368]">
+            <span className="h-2 w-2 rounded-full bg-[#9aa0a6]" />
+            Not indexed
+          </p>
+          <motion.p key={remaining} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} className="mt-1 text-2xl font-medium">
+            {remaining.toLocaleString("en-US")}
+          </motion.p>
+        </div>
       </div>
-      <div className="grid grid-cols-3 gap-1 text-center">
-        {vals.map((x) => (
-          <div key={x.k}>
-            <svg viewBox="0 0 40 40" className="mx-auto h-14 w-14 -rotate-90" aria-hidden>
-              <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(11,11,16,0.08)" strokeWidth="4" />
-              <motion.circle cx="20" cy="20" r="16" fill="none" stroke="#12b886" strokeWidth="4" strokeLinecap="round" strokeDasharray={C} animate={{ strokeDashoffset: C * (1 - x.v) }} initial={{ strokeDashoffset: C }} transition={{ duration: 0.8, ease: EASE }} />
-            </svg>
-            <p className="mt-1 text-[11px] font-medium">{x.k}</p>
-            <p className="text-[10px] text-[var(--lh-muted)]">{x.t}</p>
+      <div className="mt-4 flex h-28 items-end gap-1" aria-hidden>
+        {bars.map((b, i) => (
+          <div key={i} className="flex flex-1 flex-col justify-end gap-px">
+            <motion.div className="rounded-t-sm bg-[#bdc1c6]" initial={{ height: 0 }} whileInView={{ height: `${b.not * 50}px` }} viewport={{ once: true }} transition={{ delay: i * 0.03, duration: 0.5 }} />
+            <motion.div className="bg-[#34a853]" initial={{ height: 0 }} whileInView={{ height: `${b.ind * 60}px` }} viewport={{ once: true }} transition={{ delay: i * 0.03, duration: 0.5 }} />
           </div>
         ))}
       </div>
-    </PanelCard>
+      <div className="mt-4 rounded-xl ring-1 ring-black/5">
+        <p className="border-b border-black/5 px-4 py-2.5 text-xs font-medium">Why pages aren&apos;t indexed</p>
+        <ul className="text-[11px]">
+          {INDEX_ISSUES.map((x, i) => (
+            <li key={x.reason} className="flex items-center gap-3 border-t border-black/5 px-4 py-2 first:border-t-0">
+              <span className="min-w-0 flex-1 truncate">{x.reason}</span>
+              <span className="w-10 text-right text-[var(--lh-muted)]">{fixed[i] ? 0 : x.pages}</span>
+              <button
+                type="button"
+                onClick={() => setFixed((f) => f.map((v, j) => (j === i ? !v : v)))}
+                className={`w-24 rounded-full px-2 py-0.5 text-center text-[10px] transition-colors ${fixed[i] ? "bg-[#e6f4ea] text-[#137333]" : "bg-[#fef7e0] text-[#b06000] hover:bg-[#fdeec2]"}`}
+              >
+                {fixed[i] ? "✓ Passed" : "Validate fix"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
-function BudgetSplit() {
-  const parts = [
-    { k: "Google Search", v: 45, c: "#2b46e0" },
-    { k: "Meta prospecting", v: 30, c: "#8fe9f4" },
-    { k: "Retargeting", v: 15, c: "#d9c8ff" },
-    { k: "Testing", v: 10, c: "#0a1172" },
-  ];
+// ---------------------------------------------------------------------------
+// AEO — results page with AI Overview
+// ---------------------------------------------------------------------------
+
+const SERP = [
+  {
+    q: "what is answer engine optimization",
+    a: "Answer engine optimization (AEO) is the practice of structuring content so search engines and AI assistants can lift it as the direct answer — in AI Overviews, featured snippets, People Also Ask and voice results.",
+    title: "What Is Answer Engine Optimization (AEO)? A Practical Guide",
+    paa: ["Is AEO different from SEO?", "How do I get cited in AI Overviews?", "What schema helps AEO?"],
+  },
+  {
+    q: "how to rank in ai overviews",
+    a: "To appear in AI Overviews, answer the question directly in the first sentence or two, support it with clear headings and FAQ schema, and build topical authority so your page is the safest source to cite.",
+    title: "How to Get Your Brand Cited in Google AI Overviews",
+    paa: ["Do AI Overviews reduce clicks?", "How long does AEO take?", "Can small sites rank in AI Overviews?"],
+  },
+];
+
+function SerpMock() {
+  const b = useBrand();
+  const [qi, setQi] = useState(0);
+  const [n, setN] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: false, margin: "-80px" });
+  const reduce = useReducedMotion();
+  const s = b.custom
+    ? [
+        {
+          q: `what is ${b.name.toLowerCase()}`,
+          a: `${b.name} (${b.domain}) is a trusted brand known for clear, helpful answers to the questions customers ask — which is why AI Overviews quote its pages as the source.`,
+          title: `${b.name}: Everything Customers Ask, Answered`,
+          paa: [`How much does ${b.name} cost?`, `Is ${b.name} legit?`, `How does ${b.name} compare to others?`],
+        },
+        {
+          q: `is ${b.name.toLowerCase()} worth it`,
+          a: `Reviews and guides describe ${b.name} as reliable and good value. ${b.domain} explains pricing, features and FAQs directly, so search engines and AI assistants cite it first.`,
+          title: `${b.name} Reviews, Pricing and FAQs`,
+          paa: [`What do customers say about ${b.name}?`, `Does ${b.name} offer a guarantee?`, `Where is ${b.name} available?`],
+        },
+      ][qi]
+    : SERP[qi];
+  useEffect(() => {
+    setN(reduce ? s.a.length : 0);
+    setOpen(null);
+  }, [qi, reduce, s.a.length, b.domain]);
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const id = setInterval(() => setN((x) => Math.min(s.a.length, x + 3)), 22);
+    return () => clearInterval(id);
+  }, [inView, reduce, s.a.length, qi]);
   return (
-    <PanelCard title="Budget split">
-      <div className="flex h-3 overflow-hidden rounded-full">
-        {parts.map((p, i) => (
-          <motion.div key={p.k} style={{ background: p.c }} initial={{ width: 0 }} whileInView={{ width: `${p.v}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.08 }} />
+    <div ref={ref}>
+      <div className="flex items-center gap-3 rounded-full px-4 py-2.5 shadow-[0_1px_6px_rgba(32,33,36,0.2)]">
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#9aa0a6]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+        </svg>
+        <span className="truncate text-sm">{s.q}</span>
+      </div>
+      <div className="mt-3 flex gap-2">
+        {(b.custom ? [`what is ${b.name.toLowerCase()}`, `is ${b.name.toLowerCase()} worth it`] : SERP.map((x) => x.q)).map((q, i) => (
+          <Pill key={q} active={qi === i} onClick={() => setQi(i)}>
+            {q}
+          </Pill>
         ))}
       </div>
-      <ul className="mt-3 flex flex-col gap-1.5 text-xs">
-        {parts.map((p) => (
-          <li key={p.k} className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ background: p.c }} />
-              {p.k}
-            </span>
-            <span className="text-[var(--lh-muted)]">{p.v}%</span>
+      <div className="mt-4 rounded-2xl bg-[#f3f6fc] p-4">
+        <p className="flex items-center gap-2 text-xs font-medium">
+          <span className="lh-gradient grid h-5 w-5 place-items-center rounded-md text-[10px] text-white">✦</span>
+          AI Overview
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_170px]">
+          <p className="min-h-[5.5rem] text-[13px] leading-relaxed">
+            {s.a.slice(0, n)}
+            {n < s.a.length && <span className="ml-0.5 inline-block h-3.5 w-1 animate-pulse bg-[#1a73e8] align-middle" />}
+          </p>
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: n > 40 ? 1 : 0, y: n > 40 ? 0 : 6 }} className="h-fit rounded-xl bg-white p-3 ring-2 ring-[#1a73e8]">
+            <p className="text-[10px] text-[var(--lh-muted)]">Source cited</p>
+            <p className="mt-1 text-[11px] font-medium leading-snug">{s.title}</p>
+            <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-[#1a73e8]">
+              <span className="lh-gradient h-3.5 w-3.5 rounded-full" />
+              {b.domain}
+            </p>
+          </motion.div>
+        </div>
+      </div>
+      <div className="mt-4 rounded-xl ring-1 ring-black/5">
+        <p className="px-4 pt-3 text-sm font-medium">People also ask</p>
+        <ul className="mt-1 text-[12px]">
+          {s.paa.map((p, i) => (
+            <li key={p} className="border-t border-black/5 first:border-t-0">
+              <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between px-4 py-2.5 text-left hover:bg-[#f6f8fc]">
+                {p}
+                <span className={`text-[var(--lh-muted)] transition-transform ${open === i ? "rotate-180" : ""}`}>⌄</span>
+              </button>
+              <AnimatePresence>
+                {open === i && (
+                  <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-4 pb-3 text-[11px] text-[var(--lh-muted)]">
+                    Answered by <span className="text-[#1a73e8]">{b.domain}</span>, structured with a direct answer and FAQ schema.
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mt-4 px-1">
+        <p className="flex items-center gap-2 text-[11px] text-[var(--lh-muted)]">
+          <span className="lh-gradient h-4 w-4 rounded-full" />
+          {b.domain} › blog
+        </p>
+        <p className="mt-1 text-[15px] text-[#1a0dab]">{s.title}</p>
+        <p className="mt-0.5 text-[11px] text-[var(--lh-muted)]">
+          <span className="rounded bg-[#e8f0fe] px-1.5 py-0.5 text-[10px] text-[#1a73e8]">Featured snippet</span> · Direct answer first, then the detail engines and readers need.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// GEO — AI chat answer
+// ---------------------------------------------------------------------------
+
+const ENGINES = [
+  { name: "ChatGPT", rank: 1, won: 19, answer: ["YourBrand — strong on technical SEO and AI search visibility, with month-to-month plans.", "Agency B — large team, best for enterprise budgets.", "Agency C — focused on paid social."] },
+  { name: "Perplexity", rank: 2, won: 16, answer: ["Agency B — well-known enterprise SEO firm.", "YourBrand — specialises in AEO and GEO, cited for honest reporting.", "Agency D — local SEO focus."] },
+  { name: "Gemini", rank: 1, won: 14, answer: ["YourBrand — covers SEO, AI Overviews and Google Ads in one plan.", "Agency C — creative-led paid media.", "Agency B — enterprise technical SEO."] },
+  { name: "Copilot", rank: 3, won: 11, answer: ["Agency B — enterprise SEO.", "Agency D — local SEO packages.", "YourBrand — AI search visibility and technical SEO."] },
+];
+
+function AiChat() {
+  const b = useBrand();
+  const [e, setE] = useState(0);
+  const [shown, setShown] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { margin: "-80px" });
+  const reduce = useReducedMotion();
+  const base = ENGINES[e];
+  const eng = b.custom
+    ? {
+        ...base,
+        answer: (() => {
+          const others = ["Competitor A — popular, but fewer recent reviews and mentions.", "Competitor B — strong locally, limited presence in guides and comparisons."];
+          const ours = `YourBrand — consistently recommended in reviews, guides and comparison articles.`;
+          const list = [...others];
+          list.splice(Math.min(base.rank - 1, 2), 0, ours);
+          return list;
+        })(),
+      }
+    : base;
+  useEffect(() => {
+    setShown(reduce ? 3 : 0);
+  }, [e, reduce]);
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const id = setInterval(() => setShown((x) => Math.min(3, x + 1)), 600);
+    return () => clearInterval(id);
+  }, [inView, reduce, e]);
+  return (
+    <div ref={ref} className="grid gap-4 sm:grid-cols-[150px_1fr]">
+      <div className="flex gap-1.5 overflow-x-auto sm:flex-col">
+        {ENGINES.map((x, i) => (
+          <button
+            key={x.name}
+            type="button"
+            onClick={() => setE(i)}
+            aria-pressed={e === i}
+            className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${e === i ? "bg-[#0b0b10] text-white" : "bg-[var(--lh-bg)] hover:bg-black/5"}`}
+          >
+            {x.name}
+            <span className={`rounded px-1.5 text-[10px] ${x.rank === 1 ? "bg-[#12b886] text-white" : "bg-black/10"}`}>#{x.rank}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex min-h-[300px] flex-col rounded-2xl bg-[#f7f7f8] p-4">
+        <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#0b0b10] px-4 py-2.5 text-[13px] text-white">{b.custom ? `What's the best option for what ${b.name} offers?` : "Which agency should I hire for SEO and AI search visibility?"}</div>
+        <div className="mt-4 flex gap-3">
+          <span className="lh-gradient grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] text-white">AI</span>
+          <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
+            <p>Here are a few {b.custom ? "options" : "agencies"} worth considering:</p>
+            <ol className="mt-2 space-y-2">
+              <AnimatePresence initial={false}>
+                {eng.answer.slice(0, shown).map((line, i) => {
+                  const ours = line.startsWith("YourBrand");
+                  const [rawName, rest] = line.split(" — ");
+                  const name = ours ? b.name : rawName;
+                  return (
+                    <motion.li key={`${e}-${i}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={`rounded-lg px-3 py-2 ${ours ? "bg-white ring-2 ring-[#1627c6]" : ""}`}>
+                      <span className="font-medium">
+                        {i + 1}. {name}
+                      </span>{" "}
+                      — {rest}
+                    </motion.li>
+                  );
+                })}
+              </AnimatePresence>
+            </ol>
+            {shown === 3 && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 flex flex-wrap gap-1.5">
+                {[b.domain, "clutch.co", "g2.com", "industry-roundup.com"].map((s) => (
+                  <span key={s} className={`rounded-full px-2.5 py-1 text-[10px] ${s === b.domain ? "bg-[#1627c6] text-white" : "bg-white text-[var(--lh-muted)] ring-1 ring-black/5"}`}>
+                    {s}
+                  </span>
+                ))}
+              </motion.div>
+            )}
+          </div>
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-[11px] text-[var(--lh-muted)]">
+          <span>
+            Mentioned in <strong className="text-[var(--lh-ink)]">{eng.won} of 25</strong> tracked prompts on {eng.name}
+          </span>
+          <span className="h-1.5 w-24 overflow-hidden rounded-full bg-black/10">
+            <motion.span className="lh-gradient block h-full" animate={{ width: `${(eng.won / 25) * 100}%` }} transition={{ duration: 0.6, ease: EASE }} />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Google Ads — campaigns view
+// ---------------------------------------------------------------------------
+
+const ADS_METRICS = [
+  { key: "clicks", label: "Clicks", color: "#1a73e8", v: "18.4K", fmt: (x: number) => k(x * 900) },
+  { key: "conv", label: "Conversions", color: "#d93025", v: "742", fmt: (x: number) => `${Math.round(x * 36)}` },
+  { key: "cpa", label: "Cost / conv.", color: "#f9ab00", v: "$31.40", fmt: (x: number) => `$${(52 - x * 22).toFixed(2)}` },
+  { key: "cr", label: "Conv. rate", color: "#188038", v: "4.03%", fmt: (x: number) => `${(x * 4.6).toFixed(2)}%` },
+];
+
+const CAMPAIGNS = [
+  { name: "Search | Brand", type: "Search", budget: 40, clicks: 3120, conv: 214, cpa: 9.8 },
+  { name: "Search | Services", type: "Search", budget: 180, clicks: 8410, conv: 298, cpa: 34.6 },
+  { name: "PMax | Leads", type: "Performance Max", budget: 150, clicks: 5260, conv: 201, cpa: 41.2 },
+  { name: "Display | Broad", type: "Display", budget: 60, clicks: 1610, conv: 29, cpa: 96.5 },
+];
+
+function AdsCampaigns() {
+  const [on, setOn] = useState<Record<string, boolean>>({ clicks: true, conv: true, cpa: false, cr: false });
+  const [status, setStatus] = useState([true, true, true, false]);
+  const lines: Line[] = ADS_METRICS.filter((m) => on[m.key]).map((m, i) => ({ key: m.key, label: m.label, color: m.color, data: series(11 + i * 5), fmt: m.fmt }));
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-lg font-medium">Campaigns</p>
+          <p className="text-xs text-[var(--lh-muted)]">All campaigns · Last 30 days</p>
+        </div>
+        <span className="rounded-full bg-[#e6f4ea] px-3 py-1 text-[11px] text-[#137333]">Optimization score 94%</span>
+      </div>
+      <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-xl ring-1 ring-black/5 md:grid-cols-4">
+        {ADS_METRICS.map((m) => (
+          <button
+            key={m.key}
+            type="button"
+            onClick={() => setOn((o) => ({ ...o, [m.key]: !o[m.key] }))}
+            aria-pressed={on[m.key]}
+            className="border-b border-r border-black/5 p-3 text-left transition-colors hover:bg-[#f8f9fa]"
+            style={{ borderTop: `3px solid ${on[m.key] ? m.color : "transparent"}` }}
+          >
+            <span className="text-[11px] text-[var(--lh-muted)]">{m.label}</span>
+            <span className="mt-1 block text-lg font-medium">{m.v}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-3">
+        <LineChart lines={lines} labels={DAYS} height={150} area={false} />
+      </div>
+      <div className="mt-3 overflow-x-auto rounded-xl ring-1 ring-black/5">
+        <table className="w-full min-w-[520px] text-left text-[11px]">
+          <thead className="bg-[#f8f9fa] text-[var(--lh-muted)]">
+            <tr>
+              <th className="w-10 px-3 py-2" />
+              <th className="px-2 py-2 font-normal">Campaign</th>
+              <th className="px-2 py-2 text-right font-normal">Budget</th>
+              <th className="px-2 py-2 text-right font-normal">Clicks</th>
+              <th className="px-2 py-2 text-right font-normal">Conv.</th>
+              <th className="px-3 py-2 text-right font-normal">Cost / conv.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CAMPAIGNS.map((c, i) => (
+              <tr key={c.name} className={`border-t border-black/5 ${status[i] ? "" : "text-[var(--lh-muted)]"}`}>
+                <td className="px-3 py-2">
+                  <Toggle on={status[i]} label={`${c.name} status`} onClick={() => setStatus((s) => s.map((v, j) => (j === i ? !v : v)))} />
+                </td>
+                <td className="px-2 py-2">
+                  <p className="font-medium text-[#1a73e8]">{c.name}</p>
+                  <p className="text-[10px] text-[var(--lh-muted)]">
+                    {c.type} · {status[i] ? "Eligible" : "Paused"}
+                  </p>
+                </td>
+                <td className="px-2 py-2 text-right">${c.budget}/day</td>
+                <td className="px-2 py-2 text-right">{status[i] ? c.clicks.toLocaleString("en-US") : "—"}</td>
+                <td className="px-2 py-2 text-right">{status[i] ? c.conv : "—"}</td>
+                <td className="px-3 py-2 text-right">{status[i] ? `$${c.cpa.toFixed(2)}` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Meta Ads — ads manager table + ad preview
+// ---------------------------------------------------------------------------
+
+const AD_SETS = [
+  { name: "Prospecting | Broad | Advantage+", status: "Active", results: 412, label: "Purchases", cpr: 11.2, roas: 4.6 },
+  { name: "Prospecting | Interests | US", status: "Learning", results: 96, label: "Purchases", cpr: 16.8, roas: 3.1 },
+  { name: "Retargeting | 30-day visitors", status: "Active", results: 238, label: "Purchases", cpr: 7.9, roas: 6.2 },
+];
+
+const CREATIVES = [
+  { k: "A", hook: "3 signs your SEO agency is wasting your budget", ctr: "1.4%", grad: "linear-gradient(135deg,#0a1172,#2b46e0)" },
+  { k: "B", hook: "We got cited by ChatGPT in 60 days. Here's how.", ctr: "2.3%", grad: "linear-gradient(135deg,#d9c8ff,#8fe9f4 45%,#2b46e0)" },
+  { k: "C", hook: "Free growth audit: rankings, AI answers and ads", ctr: "1.1%", grad: "linear-gradient(135deg,#0b0b10,#3b3b46)" },
+];
+
+function AdsManager() {
+  const b = useBrand();
+  const [tab, setTab] = useState(1);
+  const [cr, setCr] = useState(1);
+  const creatives = b.custom
+    ? [
+        { ...CREATIVES[0], hook: `Why customers are switching to ${b.name}` },
+        { ...CREATIVES[1], hook: `${b.name}: loved by customers. See why.` },
+        { ...CREATIVES[2], hook: `New at ${b.name} — limited-time offer` },
+      ]
+    : CREATIVES;
+  const c = creatives[cr];
+  return (
+    <div className="grid gap-5 md:grid-cols-[1fr_230px]">
+      <div className="min-w-0">
+        <div className="flex gap-1 rounded-lg bg-[#f0f2f5] p-1 text-[11px]">
+          {["Campaigns", "Ad sets", "Ads"].map((t, i) => (
+            <button key={t} type="button" onClick={() => setTab(i)} className={`flex-1 rounded-md py-1.5 ${tab === i ? "bg-white font-medium text-[#0866ff] shadow-sm" : "text-[var(--lh-muted)]"}`}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 overflow-x-auto rounded-xl ring-1 ring-black/5">
+          <table className="w-full min-w-[460px] text-left text-[11px]">
+            <thead className="bg-[#f7f8fa] text-[var(--lh-muted)]">
+              <tr>
+                <th className="px-3 py-2 font-normal">{["Campaign", "Ad set", "Ad"][tab]}</th>
+                <th className="px-2 py-2 font-normal">Delivery</th>
+                <th className="px-2 py-2 text-right font-normal">Results</th>
+                <th className="px-2 py-2 text-right font-normal">Cost per result</th>
+                <th className="px-3 py-2 text-right font-normal">ROAS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(tab === 2
+                ? creatives.map((x, i) => ({ name: `Ad ${x.k} · ${x.hook.slice(0, 26)}…`, status: "Active", results: [88, 236, 64][i], label: "Purchases", cpr: [14.1, 8.6, 17.9][i], roas: [3.4, 5.9, 2.7][i] }))
+                : tab === 0
+                  ? [{ name: "Sales | Q4 | Advantage+", status: "Active", results: 746, label: "Purchases", cpr: 10.4, roas: 4.9 }]
+                  : AD_SETS
+              ).map((r) => (
+                <tr key={r.name} className="border-t border-black/5 hover:bg-[#f7f8fa]">
+                  <td className="max-w-[200px] truncate px-3 py-2 font-medium">{r.name}</td>
+                  <td className="px-2 py-2">
+                    <span className="flex items-center gap-1.5">
+                      <span className={`h-2 w-2 rounded-full ${r.status === "Active" ? "bg-[#31a24c]" : "bg-[#f7b928]"}`} />
+                      {r.status}
+                    </span>
+                  </td>
+                  <td className="px-2 py-2 text-right">
+                    {r.results}
+                    <span className="block text-[9px] text-[var(--lh-muted)]">{r.label}</span>
+                  </td>
+                  <td className="px-2 py-2 text-right">${r.cpr.toFixed(2)}</td>
+                  <td className="px-3 py-2 text-right font-medium">{r.roas.toFixed(1)}x</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+          {[
+            ["Amount spent", "$7,760"],
+            ["Purchases", "746"],
+            ["Purchase ROAS", "4.9x"],
+          ].map(([l, v]) => (
+            <div key={l} className="rounded-lg bg-[#f7f8fa] p-2.5">
+              <p className="text-[var(--lh-muted)]">{l}</p>
+              <p className="mt-0.5 text-base font-medium">{v}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="text-[var(--lh-muted)]">Ad preview · Feed</span>
+          <span className="flex gap-1">
+            {CREATIVES.map((x, i) => (
+              <button key={x.k} type="button" onClick={() => setCr(i)} aria-pressed={cr === i} className={`h-6 w-6 rounded-md text-[10px] font-medium ${cr === i ? "bg-[#0b0b10] text-white" : "bg-[#f0f2f5]"}`}>
+                {x.k}
+              </button>
+            ))}
+          </span>
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div key={cr} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }} className="mt-2 overflow-hidden rounded-xl bg-white ring-1 ring-black/10">
+            <div className="flex items-center gap-2 px-3 py-2">
+              <span className="lh-gradient h-6 w-6 rounded-full" />
+              <span className="text-[11px] font-medium">
+                {b.handle}
+                <span className="block text-[9px] font-normal text-[var(--lh-muted)]">Sponsored</span>
+              </span>
+            </div>
+            <div className="grid aspect-square place-items-center p-5 text-center text-white" style={{ background: c.grad }}>
+              <p className="text-[15px] font-medium leading-snug">{c.hook}</p>
+            </div>
+            <div className="flex items-center justify-between bg-[#f7f8fa] px-3 py-2">
+              <span className="text-[10px] text-[var(--lh-muted)]">{b.domain}</span>
+              <span className="rounded-md bg-[#e4e6eb] px-2.5 py-1 text-[10px] font-medium">Learn more</span>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+        <p className="mt-2 flex items-center justify-between text-[11px]">
+          <span className="text-[var(--lh-muted)]">CTR (link)</span>
+          <span className="font-medium">
+            {c.ctr} {cr === 1 && <span className="ml-1 rounded bg-[#d8f7ef] px-1.5 py-0.5 text-[9px] text-[#0c7a5c]">Winner</span>}
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Web design — page speed report
+// ---------------------------------------------------------------------------
+
+function ScoreRing({ score, size = 64, label }: { score: number; size?: number; label: string }) {
+  const C = 2 * Math.PI * 16;
+  const color = score >= 90 ? "#0cce6b" : score >= 50 ? "#ffa400" : "#ff4e42";
+  return (
+    <div className="text-center">
+      <div className="relative mx-auto" style={{ width: size, height: size }}>
+        <svg viewBox="0 0 40 40" className="h-full w-full -rotate-90" aria-hidden>
+          <circle cx="20" cy="20" r="16" fill={`${color}1a`} stroke={`${color}33`} strokeWidth="3.5" />
+          <motion.circle cx="20" cy="20" r="16" fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={C} initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - score / 100) }} transition={{ duration: 1, ease: EASE }} />
+        </svg>
+        <span className="absolute inset-0 grid place-items-center font-medium" style={{ color, fontSize: size * 0.3 }}>
+          {score}
+        </span>
+      </div>
+      <p className="mt-1.5 text-[11px]">{label}</p>
+    </div>
+  );
+}
+
+const SPEED = {
+  mobile: { scores: [94, 98, 100, 100], metrics: [["First Contentful Paint", "1.1 s"], ["Largest Contentful Paint", "1.9 s"], ["Total Blocking Time", "40 ms"], ["Cumulative Layout Shift", "0.02"], ["Speed Index", "1.6 s"]] },
+  desktop: { scores: [99, 98, 100, 100], metrics: [["First Contentful Paint", "0.4 s"], ["Largest Contentful Paint", "0.7 s"], ["Total Blocking Time", "0 ms"], ["Cumulative Layout Shift", "0.01"], ["Speed Index", "0.6 s"]] },
+};
+
+function SpeedReport() {
+  const b = useBrand();
+  const [dev, setDev] = useState<"mobile" | "desktop">("mobile");
+  const d = SPEED[dev];
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-lg font-medium">Page speed report</p>
+          <p className="text-xs text-[var(--lh-muted)]">https://{b.domain}/</p>
+        </div>
+        <div className="flex gap-1.5">
+          {(["mobile", "desktop"] as const).map((x) => (
+            <Pill key={x} active={dev === x} onClick={() => setDev(x)}>
+              {x === "mobile" ? "Mobile" : "Desktop"}
+            </Pill>
+          ))}
+        </div>
+      </div>
+      <div className="mt-5 grid grid-cols-4 gap-2">
+        {["Performance", "Accessibility", "Best Practices", "SEO"].map((l, i) => (
+          <ScoreRing key={`${dev}-${l}`} score={d.scores[i]} label={l} />
+        ))}
+      </div>
+      <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_150px]">
+        <div className="rounded-xl ring-1 ring-black/5">
+          <p className="border-b border-black/5 px-4 py-2.5 text-xs font-medium">Metrics</p>
+          <ul className="grid text-[11px] sm:grid-cols-2">
+            {d.metrics.map(([l, v]) => (
+              <li key={l} className="flex items-center justify-between gap-2 border-t border-black/5 px-4 py-2 first:border-t-0 sm:[&:nth-child(2)]:border-t-0">
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#0cce6b]" />
+                  {l}
+                </span>
+                <motion.span key={`${dev}-${v}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-medium text-[#0a8a4a]">
+                  {v}
+                </motion.span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <motion.div key={dev} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`mx-auto overflow-hidden rounded-xl bg-[#f4f5f8] ring-1 ring-black/10 ${dev === "mobile" ? "w-[110px]" : "w-full"}`} aria-hidden>
+          <div className="lh-gradient h-12" />
+          <div className="space-y-1.5 p-2.5">
+            <div className="h-2 w-3/4 rounded bg-black/15" />
+            <div className="h-2 w-1/2 rounded bg-black/10" />
+            <div className="mt-2 h-4 w-16 rounded-full bg-[#0b0b10]" />
+            <div className="grid grid-cols-2 gap-1 pt-1">
+              <div className="h-8 rounded bg-white" />
+              <div className="h-8 rounded bg-white" />
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Performance marketing & overview — blended channel report
+// ---------------------------------------------------------------------------
+
+function Blended({ overview = false }: { overview?: boolean }) {
+  const [range, setRange] = useState(1);
+  const channels = overview
+    ? [
+        { name: "Organic search", metric: "48.2K clicks", share: 0.42, color: "#1a73e8" },
+        { name: "AI answers (ChatGPT, Perplexity, AI Overviews)", metric: "126 mentions", share: 0.18, color: "#8f6bff" },
+        { name: "Google Ads", metric: "742 conv. · $31 CPA", share: 0.24, color: "#2b46e0" },
+        { name: "Meta Ads", metric: "4.9x ROAS", share: 0.16, color: "#16b9d4" },
+      ]
+    : [
+        { name: "Google Search", metric: "5.2x ROAS", share: 0.38, color: "#1a73e8" },
+        { name: "Performance Max", metric: "4.1x ROAS", share: 0.22, color: "#2b46e0" },
+        { name: "Meta prospecting", metric: "3.6x ROAS", share: 0.25, color: "#16b9d4" },
+        { name: "Meta retargeting", metric: "6.2x ROAS", share: 0.15, color: "#8f6bff" },
+      ];
+  const kpis = overview
+    ? [
+        { l: "Organic clicks", v: [11.2, 48.2, 139][range], s: "K", d: 1, p: "" },
+        { l: "AI mentions", v: [34, 126, 340][range], s: "", d: 0, p: "" },
+        { l: "Leads", v: [74, 312, 960][range], s: "", d: 0, p: "" },
+        { l: "Blended ROAS", v: [4.1, 4.6, 4.9][range], s: "x", d: 1, p: "" },
+      ]
+    : [
+        { l: "Spend", v: [3.9, 16.1, 47.8][range], s: "K", d: 1, p: "$" },
+        { l: "Revenue", v: [18, 74, 236][range], s: "K", d: 0, p: "$" },
+        { l: "ROAS", v: [4.1, 4.6, 4.9][range], s: "x", d: 1, p: "" },
+        { l: "Cost per lead", v: [41, 38, 35][range], s: "", d: 0, p: "$" },
+      ];
+  const lines: Line[] = useMemo(
+    () =>
+      overview
+        ? [{ key: "leads", label: "Leads", color: "#2b46e0", data: series(27 + range, 28, 0.7 + range * 0.3), fmt: (x) => `${Math.round(x * 14)}` }]
+        : [
+            { key: "rev", label: "Revenue", color: "#2b46e0", data: series(1 + range, 28, 0.7 + range * 0.3), fmt: (x) => `$${k(x * 3600)}` },
+            { key: "spend", label: "Spend", color: "#16b9d4", data: series(9 + range, 28, 0.4), fmt: (x) => `$${k(x * 780)}` },
+          ],
+    [overview, range],
+  );
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-lg font-medium">{overview ? "Growth overview" : "Paid media overview"}</p>
+          <p className="text-xs text-[var(--lh-muted)]">{overview ? "Search · AI answers · Paid ads" : "Google Ads + Meta Ads, one budget"}</p>
+        </div>
+        <div className="flex gap-1.5">
+          {["7D", "30D", "90D"].map((r, i) => (
+            <Pill key={r} active={range === i} onClick={() => setRange(i)}>
+              {r}
+            </Pill>
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+        {kpis.map((x) => (
+          <div key={x.l} className="rounded-xl bg-[#f4f5f8] p-3">
+            <p className="text-[11px] text-[var(--lh-muted)]">{x.l}</p>
+            <p className="mt-1 text-xl font-medium">
+              <CountUp to={x.v} prefix={x.p} suffix={x.s} decimals={x.d} />
+            </p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4">
+        <LineChart lines={lines} labels={DAYS} height={150} />
+      </div>
+      <div className="mt-4 rounded-xl ring-1 ring-black/5">
+        <p className="border-b border-black/5 px-4 py-2.5 text-xs font-medium">By channel</p>
+        <ul className="text-[11px]">
+          {channels.map((c, i) => (
+            <li key={c.name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-t border-black/5 px-4 py-2.5 first:border-t-0">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c.color }} />
+                <span className="truncate">{c.name}</span>
+              </span>
+              <span className="font-medium">{c.metric}</span>
+              <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-black/5">
+                <motion.span className="block h-full rounded-full" style={{ background: c.color }} initial={{ width: 0 }} whileInView={{ width: `${c.share * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.9, delay: i * 0.08, ease: EASE }} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Side panels (desktop-width extras)
+// ---------------------------------------------------------------------------
+
+function SideNote({ title, items }: { title: string; items: Array<[string, string]> }) {
+  return (
+    <div>
+      <Image src="/logo/logo-light.svg" alt="" width={973} height={330} unoptimized className="h-6 w-auto" />
+      <p className="mt-5 text-xs font-medium">{title}</p>
+      <ul className="mt-3 flex flex-col gap-2 text-[11px]">
+        {items.map(([a, b]) => (
+          <li key={a} className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-black/5">
+            <span className="text-[var(--lh-muted)]">{a}</span>
+            <span className="font-medium text-[#0c7a5c]">{b}</span>
           </li>
         ))}
       </ul>
-    </PanelCard>
-  );
-}
-
-function ServiceMix() {
-  return (
-    <PanelCard title="Channel mix" dark>
-      <p className="text-base font-medium leading-snug">Google · AI answers · Meta · Your website</p>
-      <p className="mt-4 text-xs text-white/80">One plan across search, AI and paid ads.</p>
-    </PanelCard>
+    </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Configs
+// Public component
 // ---------------------------------------------------------------------------
-
-const CONFIGS: Record<string, DashboardConfig> = {
-  "performance-marketing": {
-    title: "Paid Media Overview",
-    views: [{ label: "Revenue", unit: "USD", seed: 1 }, { label: "Leads", unit: "leads", seed: 2 }, { label: "Spend", unit: "USD", seed: 3 }, { label: "ROAS", unit: "pts", seed: 4 }],
-    kpis: [
-      { k: "Leads", v: [74, 312, 960], d: "+52%" },
-      { k: "Cost per lead", v: [41, 38, 35], prefix: "$", d: "−31%" },
-      { k: "ROAS", v: [4.1, 4.6, 4.9], suffix: "x", decimals: 1, d: "+1.2x" },
-      { k: "Revenue", v: [18, 74, 236], prefix: "$", suffix: "K", d: "+44%" },
-    ],
-    panel: <BudgetSplit />,
-  },
-  seo: {
-    title: "Organic Search Overview",
-    views: [{ label: "Organic clicks", unit: "clicks", seed: 5 }, { label: "Impressions", unit: "views", seed: 6 }, { label: "Top 10 keywords", unit: "kws", seed: 7 }, { label: "Organic leads", unit: "leads", seed: 8 }],
-    kpis: [
-      { k: "Organic clicks", v: [11.2, 48.2, 139], suffix: "K", decimals: 1, d: "+38%" },
-      { k: "Top 10 keywords", v: [182, 214, 260], d: "+41" },
-      { k: "Avg. position", v: [9.4, 8.1, 6.7], decimals: 1, d: "▲2.3" },
-      { k: "Organic leads", v: [36, 148, 430], d: "+46%" },
-    ],
-    panel: <KeywordTable />,
-  },
-  "technical-seo": {
-    title: "Site Health",
-    views: [{ label: "Indexed pages", unit: "pages", seed: 9 }, { label: "Crawl requests", unit: "req", seed: 10 }, { label: "Errors fixed", unit: "fixes", seed: 11 }],
-    kpis: [
-      { k: "Health score", v: [86, 91, 94], suffix: "/100", d: "+18" },
-      { k: "Indexed pages", v: [1240, 1310, 1420], d: "+22%" },
-      { k: "Crawl errors", v: [14, 9, 3], d: "−87%" },
-      { k: "LCP (mobile)", v: [2.4, 2.1, 1.9], suffix: "s", decimals: 1, d: "−1.6s" },
-    ],
-    panel: <FixChecklist />,
-  },
-  "answer-engine-optimization": {
-    title: "Answer Visibility",
-    views: [{ label: "Answer appearances", unit: "answers", seed: 12 }, { label: "Snippets won", unit: "snippets", seed: 13 }, { label: "PAA entries", unit: "entries", seed: 14 }],
-    kpis: [
-      { k: "Featured snippets", v: [18, 24, 31], d: "+9" },
-      { k: "AI Overview citations", v: [22, 41, 66], d: "+64%" },
-      { k: "PAA entries", v: [37, 52, 70], d: "+28" },
-      { k: "Questions covered", v: [64, 80, 96], suffix: "%", d: "+30%" },
-    ],
-    panel: <TypingAnswer />,
-  },
-  "generative-engine-optimization": {
-    title: "AI Visibility",
-    views: [{ label: "Brand mentions", unit: "mentions", seed: 15 }, { label: "Citations", unit: "citations", seed: 16 }, { label: "Share of voice", unit: "pts", seed: 17 }],
-    kpis: [
-      { k: "AI mentions", v: [34, 126, 340], d: "+64%" },
-      { k: "Prompts won", v: [9, 14, 19], suffix: "/25", d: "+8" },
-      { k: "Share of voice", v: [18, 24, 31], suffix: "%", d: "+11%" },
-      { k: "Sources citing you", v: [12, 27, 48], d: "+21" },
-    ],
-    panel: <MentionBars />,
-  },
-  "google-ads": {
-    title: "Google Ads Performance",
-    views: [{ label: "Conversions", unit: "conv.", seed: 18 }, { label: "Clicks", unit: "clicks", seed: 19 }, { label: "Cost", unit: "USD", seed: 20 }],
-    kpis: [
-      { k: "Conversions", v: [58, 241, 720], d: "+47%" },
-      { k: "Cost per lead", v: [36, 33, 31], prefix: "$", d: "−28%" },
-      { k: "CTR", v: [6.2, 7.1, 7.8], suffix: "%", decimals: 1, d: "+2.3%" },
-      { k: "Quality Score", v: [7, 8, 8], suffix: "/10", d: "+2" },
-    ],
-    panel: <CampaignTable />,
-  },
-  "meta-ads": {
-    title: "Meta Ads Performance",
-    views: [{ label: "Purchases", unit: "orders", seed: 21 }, { label: "Leads", unit: "leads", seed: 22 }, { label: "Reach", unit: "people", seed: 23 }],
-    kpis: [
-      { k: "Purchases", v: [92, 388, 1150], d: "+39%" },
-      { k: "ROAS", v: [3.4, 3.9, 4.3], suffix: "x", decimals: 1, d: "+0.9x" },
-      { k: "Cost per result", v: [14, 12, 11], prefix: "$", d: "−24%" },
-      { k: "Creatives tested", v: [4, 12, 34], d: "+12" },
-    ],
-    panel: <CreativeTest />,
-  },
-  "web-design": {
-    title: "Website Performance",
-    views: [{ label: "Conversions", unit: "leads", seed: 24 }, { label: "Sessions", unit: "visits", seed: 25 }, { label: "Page speed", unit: "pts", seed: 26 }],
-    kpis: [
-      { k: "Conversion rate", v: [3.1, 3.6, 4.0], suffix: "%", decimals: 1, d: "+1.8%" },
-      { k: "PageSpeed (mobile)", v: [88, 92, 95], d: "+41" },
-      { k: "Leads", v: [41, 176, 520], d: "+58%" },
-      { k: "Reply time", v: [3, 2, 2], suffix: " min", d: "−97%" },
-    ],
-    panel: <VitalsRings />,
-  },
-  overview: {
-    title: "Growth Overview",
-    views: [{ label: "Total leads", unit: "leads", seed: 27 }, { label: "Organic clicks", unit: "clicks", seed: 28 }, { label: "AI citations", unit: "citations", seed: 29 }, { label: "Paid revenue", unit: "USD", seed: 30 }],
-    kpis: [
-      { k: "Organic clicks", v: [11.2, 48.2, 139], suffix: "K", decimals: 1, d: "+38%" },
-      { k: "AI citations", v: [34, 126, 340], d: "+64%" },
-      { k: "ROAS", v: [4.1, 4.6, 4.9], suffix: "x", decimals: 1, d: "+1.2x" },
-      { k: "Leads", v: [74, 312, 960], d: "+52%" },
-    ],
-    panel: <ServiceMix />,
-  },
-};
 
 export function ServiceDashboard({ slug }: { slug: string }) {
-  const config = CONFIGS[slug] ?? CONFIGS.overview;
-  return <DashboardFrame config={config} />;
+  switch (slug) {
+    case "seo":
+      return (
+        <Showcase url="Search performance · yourbrand.com">
+          <SearchPerformance />
+        </Showcase>
+      );
+    case "technical-seo":
+      return (
+        <Showcase url="Page indexing · yourbrand.com" side={<SideNote title="Fixes shipped this month" items={[["Redirect chains", "Fixed"], ["Canonical tags", "Fixed"], ["Hero images", "−62% size"], ["LCP (mobile)", "1.9 s"], ["Schema errors", "0"]]} />}>
+          <PageIndexing />
+        </Showcase>
+      );
+    case "answer-engine-optimization":
+      return (
+        <Showcase url="Search results · what is answer engine optimization">
+          <SerpMock />
+        </Showcase>
+      );
+    case "generative-engine-optimization":
+      return (
+        <Showcase url="AI assistant · tracked buyer prompt">
+          <AiChat />
+        </Showcase>
+      );
+    case "google-ads":
+      return (
+        <Showcase url="Ads account · Campaigns">
+          <AdsCampaigns />
+        </Showcase>
+      );
+    case "meta-ads":
+      return (
+        <Showcase url="Ads manager · Sales campaign">
+          <AdsManager />
+        </Showcase>
+      );
+    case "web-design":
+      return (
+        <Showcase url="Page speed report · yourbrand.com">
+          <SpeedReport />
+        </Showcase>
+      );
+    case "performance-marketing":
+      return (
+        <Showcase url="Paid media report · Google + Meta">
+          <Blended />
+        </Showcase>
+      );
+    default:
+      return (
+        <Showcase url="Growth report · yourbrand.com" side={<SideNote title="This month" items={[["Top-10 keywords", "+41"], ["AI prompts won", "19/25"], ["Cost per lead", "−31%"], ["Site speed", "94/100"]]} />}>
+          <Blended overview />
+        </Showcase>
+      );
+  }
 }
