@@ -86,7 +86,7 @@ export function buildClosingCta(industry: string | null): ClosingCtaCopy {
     return {
       paragraph: "This was one engine and three questions. Our full service runs many more, across the engines your patients actually use.",
       linkLabel: "See the full AI Search Visibility service",
-      linkHref: "/ai-visibility-geo/",
+      linkHref: "/services/generative-engine-optimization/",
     };
   }
   return {
