@@ -43,45 +43,17 @@ export type NavGroup = {
 export const SERVICES: NavGroup = {
   id: "services",
   title: "Services",
-  subtitle: "The work, explained. Any practice type.",
+  subtitle: "SEO, AI search and paid growth, run as one plan.",
   overviewHref: "/services/",
   items: [
-    {
-      label: "AI Visibility & GEO",
-      href: "/ai-visibility-geo/",
-      blurb: "Getting a practice named inside AI-generated answers, not just ranked.",
-      live: true,
-    },
-    {
-      label: "Healthcare SEO",
-      href: "/healthcare-seo/",
-      blurb: "Technical SEO and content built around medical search terms.",
-      live: true,
-    },
-    {
-      label: "Reputation Management",
-      href: "/healthcare-reputation-management/",
-      blurb: "Review replies and listing consistency, handled without HIPAA exposure.",
-      live: true,
-    },
-    {
-      label: "Social Media Management",
-      href: "/healthcare-social-media-management/",
-      blurb: "A managed, compliant presence on the platforms patients check.",
-      live: true,
-    },
-    {
-      label: "Website Design",
-      href: "/medical-website-design/",
-      blurb: "Site rebuilds focused on speed, booking path, and accessibility.",
-      live: true,
-    },
-    {
-      label: "Paid Search",
-      href: "/healthcare-ppc/",
-      blurb: "Google and Meta ad management run inside healthcare ad policy.",
-      live: false,
-    },
+    { label: "Performance Marketing", href: "/services/performance-marketing/", blurb: "Google and Meta ads managed against leads and ROAS.", live: true },
+    { label: "SEO Services", href: "/services/seo/", blurb: "Keyword strategy, content and links that grow organic traffic.", live: true },
+    { label: "Technical SEO", href: "/services/technical-seo/", blurb: "Crawl, index, speed and schema fixes for search engines.", live: true },
+    { label: "Answer Engine Optimization", href: "/services/answer-engine-optimization/", blurb: "Content structured to win AI Overviews and featured snippets.", live: true },
+    { label: "Generative Engine Optimization", href: "/services/generative-engine-optimization/", blurb: "Getting your brand recommended by ChatGPT, Perplexity and Gemini.", live: true },
+    { label: "Google Ads", href: "/services/google-ads/", blurb: "Search, Shopping and Performance Max campaigns built for profit.", live: true },
+    { label: "Meta Ads", href: "/services/meta-ads/", blurb: "Creative-led Facebook and Instagram campaigns with clean tracking.", live: true },
+    { label: "Web Design", href: "/services/web-design/", blurb: "Fast, SEO-ready websites with automated lead follow-up.", live: true },
   ],
 };
 
@@ -89,30 +61,32 @@ export const INDUSTRIES: NavGroup = {
   id: "industries",
   title: "Industries",
   subtitle: "The same method, different buyer.",
+  /** 2026-12-10: the healthcare industry pages were retired and 301-redirect to
+   * /services/ (see next.config.ts), so every entry here is live:false. */
   items: [
     {
       label: "Hair Restoration Marketing",
       href: "/hair-restoration-marketing/",
       blurb: "The flagship specialty — the only one with a real client.",
-      live: true,
+      live: false,
     },
     {
       label: "Dental Marketing",
       href: "/dental-marketing/",
       blurb: "Split query strategy for emergency versus elective dental patients.",
-      live: true,
+      live: false,
     },
     {
       label: "Dermatology Marketing",
       href: "/dermatology-marketing/",
       blurb: "Separate strategies for medical patients and cosmetic dermatology patients.",
-      live: true,
+      live: false,
     },
     {
       label: "Med Spa Marketing",
       href: "/med-spa-marketing/",
       blurb: "Credibility-first marketing for a business that isn't a medical practice.",
-      live: true,
+      live: false,
     },
     {
       label: "Plastic Surgery",
@@ -178,7 +152,7 @@ export const RESOURCES: NavGroup = {
     {
       label: "AI Visibility Checker",
       href: "/tools/ai-visibility-checker/",
-      blurb: "Checks whether one live AI engine names your practice.",
+      blurb: "Checks whether one live AI engine names your brand.",
       live: true,
     },
     {
@@ -190,19 +164,24 @@ export const RESOURCES: NavGroup = {
     {
       label: "Blog",
       href: "/blogs/",
-      blurb: "Articles on healthcare marketing, SEO, and AI search.",
+      blurb: "Articles on SEO, AI search and performance marketing.",
       live: true,
     },
     {
       label: "Research",
       href: "/research/",
-      blurb: "Original healthcare marketing data and statistics, not yet published.",
+      blurb: "Original marketing data and statistics, not yet published.",
       live: false,
     },
   ],
 };
 
 export const NAV_GROUPS: NavGroup[] = [SERVICES, INDUSTRIES, RESOURCES];
+
+/** True when a group has nothing live to show (consumers skip it). */
+export function hasLiveItems(group: NavGroup): boolean {
+  return group.items.some((item) => item.live);
+}
 
 /** Every item across every group, live or not — for build-time assertions
  * and any consumer that genuinely needs the full set. */
