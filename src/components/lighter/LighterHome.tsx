@@ -135,7 +135,7 @@ const NAV = [
   { label: "About", href: "/about/" },
   { label: "Services", href: "/services/" },
   { label: "Blog", href: "/blogs/" },
-  { label: "Pricing", href: "/pricing/" },
+  { label: "Contact", href: "/contact/" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -399,8 +399,8 @@ function Hero() {
         transition={{ duration: 0.9, ease: EASE, delay: 0.42 }}
         className="mt-10 flex flex-wrap items-center justify-center gap-3"
       >
-        <Link href="/tools/" className="lh-btn-light">
-          <Roll>Free AI Visibility Check</Roll>
+        <Link href="/services/" className="lh-btn-light">
+          <Roll>Explore Services</Roll>
         </Link>
         <Link href="/contact/" className="lh-btn-dark">
           <Roll>Get a Free Growth Audit</Roll>
@@ -619,16 +619,16 @@ function Stats() {
         </div>
       </div>
       <div className="lh-card lh-dots flex min-h-[420px] flex-col justify-between p-8 sm:p-10">
-        <p className="text-[var(--lh-muted)]">Free AI visibility checker</p>
+        <p className="text-[var(--lh-muted)]">Free growth audit</p>
         <div>
           <h2 className="text-[2.2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.8rem]">Does ChatGPT recommend your brand?</h2>
           <p className="mt-4 max-w-sm text-[var(--lh-muted)]">
-            Run our free AI Visibility Checker to see how often ChatGPT, Perplexity and Gemini mention your brand — and which
-            competitors they recommend instead.
+            Ask for a free audit and we&apos;ll show you where you rank on Google, how often ChatGPT, Perplexity and Gemini mention
+            you, and which competitors they recommend instead.
           </p>
         </div>
-        <Link href="/tools/" className="lh-btn-dark self-start">
-          <Roll>Check my AI visibility</Roll>
+        <Link href="/contact/" className="lh-btn-dark self-start">
+          <Roll>Get my free audit</Roll>
         </Link>
       </div>
     </section>
@@ -774,7 +774,7 @@ function Process() {
 function Pricing() {
   const [yearly, setYearly] = useState(false);
   return (
-    <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
+    <section id="pricing" className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] scroll-mt-24 px-6 py-20 sm:px-12 sm:py-24">
       <FadeUp className="text-center">
         <span className="lh-pill">Pricing Plans</span>
         <h2 className="mx-auto mt-6 max-w-2xl text-[2.4rem] leading-[1.05] tracking-[-0.04em] sm:text-[3.4rem]">SEO &amp; performance marketing pricing</h2>
@@ -940,7 +940,7 @@ function Footer() {
         <div>
           <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Navigation</p>
           <ul className="mt-4 flex flex-col gap-2 text-sm">
-            {[...NAV, { label: "Free Tools", href: "/tools/" }, { label: "FAQ", href: "/faq/" }].map((n) => (
+            {[{ label: "Home", href: "/" }, ...NAV].map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
                   <Roll>{n.label}</Roll>
@@ -952,12 +952,7 @@ function Footer() {
         <div>
           <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Legal</p>
           <ul className="mt-4 flex flex-col gap-2 text-sm">
-            {[
-              { label: "Privacy Policy", href: "/privacy/" },
-              { label: "Terms", href: "/terms/" },
-              { label: "Cookie Policy", href: "/cookie-policy/" },
-              { label: "Refund Policy", href: "/refund-policy/" },
-            ].map((n) => (
+            {[{ label: "Privacy Policy", href: "/privacy/" }].map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
                   <Roll>{n.label}</Roll>
