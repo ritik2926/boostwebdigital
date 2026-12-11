@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
-import { CtaBand, FaqList, PageHero, SectionHead, ServiceCard, Shell } from "@/components/lighter/ui";
+import { CtaBand, FaqList, PageHero, ServicesGrid, Shell } from "@/components/lighter/ui";
+import { ServiceDashboard } from "@/components/lighter/dashboards";
+import { SERVICE_EXTRAS } from "@/content/services-extra";
 import { SERVICES } from "@/content/services";
 import { ORGANIZATION, WEBSITE, breadcrumb, faqPage } from "@/lib/schema";
 
@@ -35,12 +37,7 @@ const HUB_FAQS = [
   },
 ];
 
-const GROUPS = [
-  { title: "Get found on Google", slugs: ["seo", "technical-seo"] },
-  { title: "Get cited by AI", slugs: ["answer-engine-optimization", "generative-engine-optimization"] },
-  { title: "Get leads from paid ads", slugs: ["performance-marketing", "google-ads", "meta-ads"] },
-  { title: "Convert the traffic", slugs: ["web-design"] },
-];
+const TAGS = Object.fromEntries(Object.entries(SERVICE_EXTRAS).map(([k, v]) => [k, v.tagline]));
 
 export default function ServicesHub() {
   const graph = {
@@ -76,17 +73,8 @@ export default function ServicesHub() {
           sub="SEO, answer engine optimization, generative engine optimization and performance marketing — run by one team, as one growth plan."
           crumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
         />
-        {GROUPS.map((g, gi) => (
-          <section key={g.title} className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-16 sm:px-12">
-            <SectionHead pill={`0${gi + 1}`} title={g.title} />
-            <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {g.slugs.map((slug, i) => {
-                const s = SERVICES.find((x) => x.slug === slug);
-                return s ? <ServiceCard key={s.slug} s={s} delay={i * 0.06} /> : null;
-              })}
-            </div>
-          </section>
-        ))}
+        <ServiceDashboard slug="overview" />
+        <ServicesGrid services={SERVICES} tags={TAGS} />
         <FaqList faqs={HUB_FAQS} title="Questions about our services" />
         <CtaBand />
       </Shell>
