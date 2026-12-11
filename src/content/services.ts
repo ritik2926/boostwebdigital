@@ -298,7 +298,7 @@ export const SERVICES: ServiceContent[] = [
       { q: "What is the difference between GEO and SEO?", a: "SEO earns rankings in search results. GEO earns mentions and citations inside AI-generated answers. They share foundations, but GEO puts more weight on entity consistency, structured data and third-party mentions." },
       { q: "Which AI platforms do you optimize for?", a: "ChatGPT, Perplexity, Google Gemini and AI Mode, Google AI Overviews, Claude and Microsoft Copilot." },
       { q: "How do you measure GEO results?", a: "We track a fixed set of buyer-intent prompts across each AI platform monthly and report how often your brand is mentioned or cited compared with competitors." },
-      { q: "Can I check my AI visibility for free?", a: "Yes. Our free AI Visibility Checker on the tools page shows how AI engines currently talk about your brand." },
+      { q: "Can I check my AI visibility for free?", a: "Yes. Ask for a free growth audit and we'll include a scan of how ChatGPT, Perplexity and Gemini currently talk about your brand." },
     ],
     related: ["answer-engine-optimization", "seo", "technical-seo"],
   },
