@@ -206,7 +206,7 @@ export const SERVICE_EXTRAS: Record<string, ServiceExtra> = {
     ],
     extraFaqs: [
       { q: "Can you guarantee ChatGPT will recommend us?", a: "No. AI answers vary by prompt, user and model version, and nobody controls them. We improve the signals models rely on and measure the change honestly." },
-      { q: "How is GEO measured?", a: "We run a fixed set of buyer prompts through the main AI engines every month and record whether you're mentioned, how you're described and which sources are cited. You can try a quick version with our free AI Visibility Checker." },
+      { q: "How is GEO measured?", a: "We run a fixed set of buyer prompts through the main AI engines every month and record whether you're mentioned, how you're described and which sources are cited. Your free growth audit includes a first scan." },
       { q: "Do I need GEO if I already do SEO?", a: "Good SEO helps, because AI tools often search the web. But AI also weighs brand mentions and consistency across other sites, which most SEO programmes don't cover." },
     ],
   },
