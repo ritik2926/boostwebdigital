@@ -15,6 +15,7 @@ import {
   getLiveGroupItems,
   getFeaturedItem,
   getLiveGroupItemsExcludingFeatured,
+  hasLiveItems,
   type NavGroup,
 } from "@/lib/navigation";
 import { MegaMenu } from "@/components/MegaMenu";
@@ -123,7 +124,7 @@ function DesktopNavLinks({ className }: { className?: string }) {
 // font-display item size, a second line under all ~16 live items would
 // roughly double the sheet's height. Said here once rather than at every
 // call site.
-const MOBILE_GROUPS: NavGroup[] = [SERVICES, INDUSTRIES, RESOURCES];
+const MOBILE_GROUPS: NavGroup[] = [SERVICES, INDUSTRIES, RESOURCES].filter(hasLiveItems);
 
 function MobileGroup({ group, open, onToggle, onNavigate }: { group: NavGroup; open: boolean; onToggle: () => void; onNavigate: () => void }) {
   const featured = getFeaturedItem(group);
