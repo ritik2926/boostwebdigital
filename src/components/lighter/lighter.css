@@ -165,3 +165,99 @@
     }
   }
 }
+
+/* Blog article body (WordPress HTML), forms and legal pages — 2026-12-11 */
+@layer components {
+  .lh-prose {
+    color: #3a3a44;
+    font-size: 1.125rem;
+    line-height: 1.8;
+  }
+  .lh-prose > * + * { margin-top: 1.25rem; }
+  .lh-prose h2 {
+    margin-top: 3rem;
+    scroll-margin-top: 7rem;
+    color: var(--lh-ink);
+    font-size: 2rem;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+  }
+  .lh-prose h3 {
+    margin-top: 2.25rem;
+    scroll-margin-top: 7rem;
+    color: var(--lh-ink);
+    font-size: 1.45rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .lh-prose h4 { margin-top: 1.75rem; color: var(--lh-ink); font-size: 1.15rem; font-weight: 600; }
+  .lh-prose a {
+    color: var(--lh-brand);
+    text-decoration: underline;
+    text-decoration-color: rgba(22, 39, 198, 0.3);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+  .lh-prose a:hover { text-decoration-color: var(--lh-brand); }
+  .lh-prose strong { color: var(--lh-ink); font-weight: 600; }
+  .lh-prose ul, .lh-prose ol { padding-left: 1.4rem; }
+  .lh-prose ul { list-style: disc; }
+  .lh-prose ol { list-style: decimal; }
+  .lh-prose li + li { margin-top: 0.5rem; }
+  .lh-prose li::marker { color: var(--lh-brand); }
+  .lh-prose blockquote {
+    margin: 2rem 0;
+    border-radius: 20px;
+    background: var(--lh-bg);
+    padding: 1.5rem 1.75rem;
+    color: var(--lh-ink);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    border-left: 3px solid var(--lh-brand);
+  }
+  .lh-prose code {
+    border-radius: 6px;
+    background: var(--lh-bg);
+    padding: 0.15rem 0.4rem;
+    font-size: 0.875em;
+    color: var(--lh-ink);
+  }
+  .lh-prose pre { overflow-x: auto; border-radius: 16px; background: #0b0b10; padding: 1.25rem; color: #f1f1f3; font-size: 0.9rem; }
+  .lh-prose pre code { background: none; padding: 0; color: inherit; }
+  .lh-prose hr { margin: 3rem 0; border: 0; border-top: 1px solid var(--lh-line); }
+  .lh-prose img, .lh-prose video, .lh-prose iframe { max-width: 100%; height: auto; border-radius: 20px; }
+  .lh-prose figure { margin: 2rem 0; }
+  .lh-prose figcaption { margin-top: 0.6rem; text-align: center; font-size: 0.85rem; color: var(--lh-muted); }
+  .lh-prose table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.95rem; }
+  .lh-prose th { background: var(--lh-bg); padding: 0.75rem 1rem; text-align: left; font-weight: 600; color: var(--lh-ink); }
+  .lh-prose td { border-top: 1px solid var(--lh-line); padding: 0.75rem 1rem; }
+
+  .lh-field {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--lh-line);
+    background: var(--lh-bg);
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    color: var(--lh-ink);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .lh-field::placeholder { color: #9a9aa4; }
+  .lh-field:focus { border-color: var(--lh-brand); background: #fff; box-shadow: 0 0 0 4px rgba(22, 39, 198, 0.1); }
+  .lh-field[aria-invalid="true"] { border-color: #d43c3c; }
+
+  .lh-chip {
+    border-radius: 999px;
+    border: 1px solid var(--lh-line);
+    background: #fff;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.85rem;
+    color: var(--lh-muted);
+    transition: all 0.2s;
+  }
+  .lh-chip:hover { color: var(--lh-ink); border-color: rgba(11, 11, 16, 0.2); }
+  .lh-chip[aria-pressed="true"] { background: var(--lh-ink); border-color: var(--lh-ink); color: #fff; }
+}
