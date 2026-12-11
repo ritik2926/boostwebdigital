@@ -13,6 +13,7 @@ import {
   getLiveGroupItems,
   getFeaturedItem,
   getLiveGroupItemsExcludingFeatured,
+  hasLiveItems,
   type NavGroup,
   type NavItem,
 } from "@/lib/navigation";
@@ -209,9 +210,9 @@ export function MegaMenu() {
       <div id={panelId} hidden={!open} className="mega-menu-panel absolute left-1/2 top-full w-screen pt-3">
         <div className="border-t border-white/8 bg-[#0b0b0f]/98 py-10 shadow-[0_30px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
           <Container>
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+            <div className={cn("grid grid-cols-1 gap-10 md:gap-8", hasLiveItems(INDUSTRIES) ? "md:grid-cols-3" : "md:grid-cols-2")}>
               <MegaMenuColumn group={SERVICES} pathname={pathname} />
-              <MegaMenuColumn group={INDUSTRIES} pathname={pathname} />
+              {hasLiveItems(INDUSTRIES) && <MegaMenuColumn group={INDUSTRIES} pathname={pathname} />}
               <MegaMenuColumn group={RESOURCES} pathname={pathname} />
             </div>
           </Container>
