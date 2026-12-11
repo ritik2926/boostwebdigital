@@ -16,11 +16,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://boostwebdigital.com"),
   title: {
-    default: "Boost Web Digital — Healthcare Marketing Agency",
+    default: "Boost Web Digital — SEO, AEO & Performance Marketing Agency",
     template: "%s | Boost Web Digital",
   },
   description:
-    "Boost Web Digital is a healthcare-only marketing agency — SEO, Google Ads, and AI-search visibility for dental, dermatology, med spa, and hair restoration practices.",
+    "Boost Web Digital is a digital marketing agency: SEO, AEO, GEO, Google Ads, Meta Ads and web design for growing brands.",
 };
 
 const geistMono = Geist_Mono({
