@@ -29,7 +29,7 @@ const SERVICES_FOR_SCHEMA = [
   {
     name: "Generative Engine Optimization (GEO)",
     description: "Entity, structured data and brand-mention work that gets brands recommended by ChatGPT, Perplexity and Gemini.",
-    url: `${SITE_URL}/ai-visibility-geo/`,
+    url: `${SITE_URL}/services/generative-engine-optimization/`,
   },
   { name: "Technical SEO", description: "Site audits, Core Web Vitals, crawl and index fixes, site architecture and schema markup." },
   { name: "Web Design & Marketing Automation", description: "Conversion-focused websites and automated lead follow-up." },
