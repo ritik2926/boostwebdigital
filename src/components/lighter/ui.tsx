@@ -210,8 +210,8 @@ export function Footer() {
         <div>
           <Logo className="-ml-3 h-14 w-auto" />
           <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">
-            Boost Web Digital is a performance marketing and SEO agency offering SEO, AEO, GEO, Google Ads and Meta Ads management
-            for growing brands.
+            Boost Web Digital helps growing businesses get found on Google, recommended by AI and chosen through ads, with one
+            team, one plan and one simple monthly report.
           </p>
           <a href="mailto:ritik@boostwebdigital.com" className="lh-roll-host mt-4 block text-sm hover:text-[var(--lh-brand)]">
             <Roll>ritik@boostwebdigital.com</Roll>
@@ -367,8 +367,8 @@ export function FaqList({ faqs, title = "Frequently asked questions" }: { faqs: 
 }
 
 export function CtaBand({
-  title = "Ready to grow with SEO, AEO and paid ads?",
-  sub = "Book a free growth audit. We'll show you where you're losing traffic, AI citations and leads — and exactly how to win them back.",
+  title = "Ready to get more customers from search?",
+  sub = "Book a free growth audit. We'll show you where you're losing customers today and the simplest way to win them back. No pressure, no jargon.",
   button = "Get My Free Audit",
 }: {
   title?: string;
@@ -439,8 +439,8 @@ export function ServicesGrid({ services, tags }: { services: ServiceContent[]; t
     <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
       <SectionHead
         pill="All services"
-        title="SEO, AEO, GEO & performance marketing services"
-        sub="Pick a single service or combine them into one full-funnel growth plan."
+        title="Choose what your business needs"
+        sub="Start with one service, or combine them into one growth plan. Not sure where to start? The free audit will tell you."
         center
       />
       <div className="mt-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter services">
@@ -513,7 +513,7 @@ export function ServiceView({ s, x, related, relatedTags }: { s: ServiceContent;
       <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-16 sm:py-24">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-start">
           <FadeUp>
-            <span className="lh-pill">Overview</span>
+            <span className="lh-pill">The basics</span>
             <h2 className="mt-6 text-[2.2rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3.2rem]">{s.whatIs.title}</h2>
             <p className="mt-4 text-lg text-[var(--lh-ink)]">{x.tagline}.</p>
             <div className="mt-6 space-y-4 text-[var(--lh-muted)] sm:text-lg">
@@ -542,7 +542,7 @@ export function ServiceView({ s, x, related, relatedTags }: { s: ServiceContent;
 
       {/* Problems */}
       <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
-        <SectionHead pill="Problems we solve" title={`Common ${s.short} problems we fix`} />
+        <SectionHead pill="Sound familiar?" title={`Problems we fix with ${s.short}`} />
         <div className="mt-12 grid gap-4 md:grid-cols-2">
           {x.problems.map((p, i) => (
             <FadeUp key={p.title} delay={(i % 2) * 0.08}>
@@ -580,7 +580,7 @@ export function ServiceView({ s, x, related, relatedTags }: { s: ServiceContent;
 
       {/* Included */}
       <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
-        <SectionHead pill="What's included" title={s.included.title} center />
+        <SectionHead pill="What you get" title={s.included.title} center />
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {s.included.items.map((it, i) => (
             <FadeUp key={it.title} delay={(i % 3) * 0.08}>

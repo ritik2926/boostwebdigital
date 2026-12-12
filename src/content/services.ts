@@ -35,15 +35,15 @@ export const SERVICES: ServiceContent[] = [
       "Performance marketing that is measured in leads, sales and ROAS. Boost Web Digital plans, runs and optimizes Google Ads and Meta Ads with proper conversion tracking.",
     eyebrow: "Performance Marketing",
     heroSub:
-      "Paid campaigns judged by one thing: what they return. We run Google Ads and Meta Ads against cost per lead, ROAS and revenue, backed by tracking you can trust.",
-    card: "Google Ads and Meta Ads managed against cost per lead, ROAS and revenue.",
+      "Ads judged by one thing: how many leads and sales they bring for the money you spend. We run Google and Meta ads with tracking you can trust, so you always know what's working.",
+    card: "Google and Meta ads managed for leads and sales, not just clicks.",
     whatIs: {
       title: "What is performance marketing?",
       paragraphs: [
         "Performance marketing is advertising you judge by measurable outcomes — leads, purchases, booked calls and return on ad spend — instead of impressions or reach. Every campaign has a target, and budget moves towards whatever hits it.",
         "In practice that means paid search on Google, paid social on Facebook and Instagram, and the tracking that connects each click to a real result. Without accurate tracking, ad platforms optimize for the wrong thing, so we fix measurement before we scale spend.",
       ],
-      outcomes: ["Lower cost per lead", "Higher return on ad spend", "Clear attribution", "Budget that follows results"],
+      outcomes: ["Lower cost per lead", "More sales from the same budget", "See what each ad brings in", "Budget moves to what works"],
     },
     why: {
       title: "Why performance marketing needs a specialist",
@@ -98,15 +98,15 @@ export const SERVICES: ServiceContent[] = [
       "SEO services built around the searches your buyers make: keyword research, on-page SEO, content and link building that grow organic traffic and leads every month.",
     eyebrow: "Search Engine Optimization",
     heroSub:
-      "Keyword research, on-page SEO, content and authority building that compound into steady organic traffic — and the foundation AI search reads before it recommends anyone.",
-    card: "Keyword research, on-page SEO, content and link building for organic growth.",
+      "Show up when people search for what you sell. We help your website rank for the searches that bring buyers, so you get steady visitors without paying for every click.",
+    card: "Rank on Google for the searches your buyers actually make.",
     whatIs: {
       title: "What is SEO?",
       paragraphs: [
         "Search engine optimization (SEO) is the work of making your website the best answer Google can show for the searches your customers make. It covers what is on your pages, how your site is built, and how much the rest of the web trusts you.",
         "Good SEO compounds. A page that ranks keeps bringing in visitors without paying for every click — and the same signals that earn rankings are the ones AI tools like ChatGPT and Google AI Overviews use to decide which brands to mention.",
       ],
-      outcomes: ["More organic traffic", "Rankings for buying-intent keywords", "Lower cost per lead over time", "A foundation for AI search"],
+      outcomes: ["More visitors from Google", "Rankings for searches that bring buyers", "Lower cost per lead over time", "A strong base for AI search"],
     },
     why: {
       title: "Why SEO still matters in the age of AI search",
@@ -152,15 +152,15 @@ export const SERVICES: ServiceContent[] = [
       "Technical SEO services: site audits, Core Web Vitals, crawling and indexing, site architecture and schema markup — the foundation search engines and AI read first.",
     eyebrow: "Technical SEO",
     heroSub:
-      "If search engines and AI crawlers can't fetch, render and understand your site, nothing else works. We fix the technical foundation so your content can rank and be cited.",
-    card: "Site audits, Core Web Vitals, indexing, architecture and schema markup.",
+      "If Google and AI tools can't read your site properly, nothing else works. We find and fix the hidden problems so your pages can rank and be recommended.",
+    card: "Fix slow pages, missing pages and site errors that hold you back.",
     whatIs: {
       title: "What is technical SEO?",
       paragraphs: [
         "Technical SEO is the part of search optimization that deals with how your website is built rather than what it says: crawlability, indexing, page speed, mobile usability, site structure and structured data.",
         "It is invisible to most visitors but decisive for search engines. A slow, poorly structured or partly blocked site holds back every page on it — and AI crawlers are often less forgiving than Googlebot.",
       ],
-      outcomes: ["Every important page indexed", "Faster Core Web Vitals", "Clean site architecture", "Rich results from schema"],
+      outcomes: ["Every important page on Google", "Faster pages on mobile", "A clean, easy-to-read site", "Richer search results"],
     },
     why: {
       title: "Why technical SEO comes first",
@@ -205,15 +205,15 @@ export const SERVICES: ServiceContent[] = [
       "AEO services that make your brand the answer in Google AI Overviews, featured snippets and voice search — answer-first content, FAQ strategy and schema markup.",
     eyebrow: "Answer Engine Optimization",
     heroSub:
-      "When someone asks a question, the answer engine picks one source. We structure your content, FAQs and schema so that source is you.",
-    card: "Answer-first content and schema for AI Overviews, snippets and voice search.",
+      "When someone asks Google a question, it shows one answer first. We shape your content so that answer comes from your business.",
+    card: "Be the answer Google shows in AI Overviews, snippets and voice search.",
     whatIs: {
       title: "What is answer engine optimization (AEO)?",
       paragraphs: [
         "Answer engine optimization is the practice of structuring your content so search engines and AI assistants can lift a clear, direct answer from it — in featured snippets, Google AI Overviews, 'People also ask' boxes and voice search.",
         "AEO builds on SEO rather than replacing it. It focuses on question-led content, concise answers near the top of the page, well-organized headings and lists, and structured data that tells machines exactly what each section answers.",
       ],
-      outcomes: ["Featured snippet wins", "Visibility in AI Overviews", "Answers in voice search", "More qualified clicks"],
+      outcomes: ["Win featured snippets", "Show up in AI Overviews", "Answer voice searches", "More clicks from ready buyers"],
     },
     why: {
       title: "Why AEO matters now",
@@ -258,15 +258,15 @@ export const SERVICES: ServiceContent[] = [
       "GEO services that get your brand mentioned and recommended by ChatGPT, Perplexity, Gemini and Google AI Mode — entity, schema and brand-mention work, tracked monthly.",
     eyebrow: "Generative Engine Optimization",
     heroSub:
-      "When a buyer asks ChatGPT or Perplexity who to choose, does it name you? GEO is how you become one of the brands AI recommends.",
-    card: "Get your brand mentioned and recommended by ChatGPT, Perplexity and Gemini.",
+      "When a buyer asks ChatGPT or Perplexity who to choose, does it name you? We work to make your business one of the names AI recommends.",
+    card: "Get your business recommended by ChatGPT, Perplexity and Gemini.",
     whatIs: {
       title: "What is generative engine optimization (GEO)?",
       paragraphs: [
         "Generative engine optimization is the work of increasing how often AI tools — ChatGPT, Perplexity, Gemini, Claude, Copilot and Google's AI Mode — mention, cite and recommend your brand in the answers they generate.",
         "Generative engines decide differently from a ranking algorithm. They weigh how consistently your brand is described across the web, how clearly your site explains who you are, and whether independent sources talk about you. GEO improves all three.",
       ],
-      outcomes: ["More AI brand mentions", "Citations in AI answers", "Consistent brand entity", "Tracked AI share of voice"],
+      outcomes: ["More mentions in AI answers", "Your site cited as a source", "Clear, consistent brand details", "Monthly AI visibility tracking"],
     },
     why: {
       title: "Why generative engine optimization matters",
@@ -313,14 +313,14 @@ export const SERVICES: ServiceContent[] = [
     eyebrow: "Google Ads Management",
     heroSub:
       "Show up at the exact moment someone searches for what you sell — and pay only for clicks that are built to convert.",
-    card: "Search, Performance Max, Shopping and YouTube campaigns built for ROI.",
+    card: "Show up when people search on Google, and pay for clicks built to convert.",
     whatIs: {
       title: "What is Google Ads management?",
       paragraphs: [
         "Google Ads management is the ongoing work of planning, building and optimizing paid campaigns on Google Search, Shopping, YouTube and the wider Google network. You pay per click, so every keyword, bid and ad decides whether that click is profitable.",
         "Good management is mostly discipline: tight keyword targeting, negative keywords, tested ad copy, landing pages that match the search, and accurate conversion tracking so Google's bidding learns from real results.",
       ],
-      outcomes: ["Leads from high-intent searches", "Lower cost per acquisition", "Less wasted spend", "Clear ROAS reporting"],
+      outcomes: ["Leads from people ready to buy", "Lower cost per customer", "Less wasted ad spend", "Clear return on every rupee or dollar"],
     },
     why: {
       title: "Why hire a Google Ads agency",
@@ -366,7 +366,7 @@ export const SERVICES: ServiceContent[] = [
     eyebrow: "Meta Ads Management",
     heroSub:
       "Reach the people most likely to buy before they start searching — with creative that stops the scroll and tracking that proves the return.",
-    card: "Facebook and Instagram campaigns with creative testing and retargeting.",
+    card: "Facebook and Instagram ads that find new customers and bring visitors back.",
     whatIs: {
       title: "What is Meta Ads management?",
       paragraphs: [
@@ -419,7 +419,7 @@ export const SERVICES: ServiceContent[] = [
     eyebrow: "Web Design & Automation",
     heroSub:
       "A website that loads fast, ranks well and turns visitors into leads — with automations that follow up before your competitors do.",
-    card: "Fast, conversion-focused websites and automated lead follow-up.",
+    card: "A fast website that turns visitors into enquiries, with automatic follow-ups.",
     whatIs: {
       title: "What is SEO-friendly web design?",
       paragraphs: [

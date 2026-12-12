@@ -2,35 +2,39 @@
 
 export const FAQS: Array<{ q: string; a: string }> = [
   {
-    q: "What does a performance marketing agency do?",
-    a: "A performance marketing agency runs campaigns that are paid for and judged by measurable results — leads, sales and return on ad spend — rather than impressions. At Boost Web Digital that means Google Ads and Meta Ads management backed by proper conversion tracking, combined with SEO so you are not dependent on paid traffic alone.",
+    q: "What exactly will you do for my business?",
+    a: "We help more of the right people find you and choose you. That means showing up on Google (SEO), being the answer in Google's AI results (AEO), getting recommended by tools like ChatGPT (GEO), and running Google and Meta ads that bring leads and sales. We start with a free audit and only recommend what your business actually needs.",
   },
   {
     q: "What is the difference between SEO, AEO and GEO?",
-    a: "SEO (search engine optimization) helps your pages rank in Google's search results. AEO (answer engine optimization) structures your content so it is pulled into direct answers like featured snippets, Google AI Overviews and voice search. GEO (generative engine optimization) gets your brand mentioned and recommended by AI tools such as ChatGPT, Perplexity and Gemini. We run all three together because they share the same foundations.",
+    a: "SEO helps your website rank in Google. AEO helps Google pick your page as the direct answer to a question, in AI Overviews, featured snippets and voice search. GEO helps AI tools like ChatGPT, Perplexity and Gemini mention and recommend your business. They share the same foundations, so we run them together.",
   },
   {
-    q: "Can you get my brand recommended by ChatGPT?",
-    a: "No one can guarantee what an AI model says, but you can strongly influence it. AI tools favour brands that are described consistently across the web, use clear structured data and are mentioned by independent sources. We fix those signals and track how often ChatGPT, Perplexity, Gemini and Google AI Overviews mention you each month.",
+    q: "Can you get ChatGPT to recommend my business?",
+    a: "Nobody can promise what an AI tool will say. But AI tools tend to recommend businesses that are described the same way across the web, have clear websites and are mentioned by other trusted sites. We work on all of that and check every month how often ChatGPT, Perplexity, Gemini and Google's AI mention you.",
   },
   {
-    q: "How long does SEO take to show results?",
-    a: "Most businesses see early movement in rankings and traffic within three to six months, with stronger results building over six to twelve months. Paid campaigns can generate leads within the first few weeks, and AI search visibility often improves faster than rankings once the foundations are fixed.",
+    q: "How long until I see results?",
+    a: "Ads can start bringing leads within the first few weeks. SEO usually shows early movement in three to six months and keeps building over six to twelve months. We show you progress every month, so you're never left guessing.",
+  },
+  {
+    q: "What will I get each month?",
+    a: "One simple report in plain English: what we did, what changed in your rankings, AI mentions, leads and sales, and what we'll do next. You can also reach the founder directly whenever you have a question.",
   },
   {
     q: "Do you manage Google Ads and Meta Ads?",
-    a: "Yes. We plan, build and optimize Google Ads (Search, Performance Max and YouTube) and Meta Ads (Facebook and Instagram) campaigns. Ad spend is paid directly to Google or Meta from your own account — we never mark it up.",
+    a: "Yes. We plan, run and improve Google Ads and Meta (Facebook and Instagram) ads. Your ad budget is paid straight from your own account to Google or Meta. We never add a markup.",
   },
   {
-    q: "How much do your SEO and marketing services cost?",
-    a: "Our plans are priced monthly based on the channels you need, from SEO foundations through to full SEO, AEO, GEO and paid media management. There is no setup fee and no long-term contract. See our pricing page or book a free audit for a recommendation.",
-  },
-  {
-    q: "Do I need technical knowledge to work with you?",
-    a: "No. We handle the technical side — tracking, schema markup, site fixes and campaign setup — and explain what we did and why in plain language in every monthly report.",
+    q: "How much do your services cost?",
+    a: "Plans are monthly and depend on what you need, from getting the basics right to full search, AI and ads management. There's no setup fee and no long contract. See our plans above, or book a free audit and we'll recommend the right one.",
   },
   {
     q: "Is there a long-term contract?",
-    a: "No. We work month to month. We would rather keep you because the results keep improving than because a contract says you have to stay.",
+    a: "No. We work month to month. Your website, ad accounts and data stay in your name, so you're always in control.",
+  },
+  {
+    q: "Do I need to understand marketing to work with you?",
+    a: "No. We handle the technical work and explain everything in simple language. You focus on running your business.",
   },
 ];

@@ -35,68 +35,69 @@ const SERVICES = [
   {
     title: "Performance Marketing",
     href: "/services/performance-marketing/",
-    tag: "Google Ads · Meta Ads",
-    body: "Paid search and paid social campaigns managed against cost per lead, ROAS and revenue — not clicks. We set up conversion tracking properly first, so every rupee or dollar of ad spend is accountable.",
+    tag: "Ads that pay for themselves",
+body: "We run Google and Meta ads and judge them by one thing: how many leads and sales they bring for the money you spend. Tracking is set up first, so you can see where every rupee or dollar goes.",
     icon: "chart",
   },
   {
     title: "SEO Services",
     href: "/services/seo/",
-    tag: "Rank higher on Google",
-    body: "Keyword research, on-page SEO, content strategy and link building that grow organic traffic month after month. Built around the searches your buyers actually make, not vanity keywords.",
+    tag: "Show up on Google",
+body: "We help your website rank for the searches your buyers actually make. That means more of the right visitors every month, without paying for each click.",
     icon: "search",
   },
   {
     title: "Answer Engine Optimization (AEO)",
     href: "/services/answer-engine-optimization/",
-    tag: "Win the direct answer",
-    body: "We structure your content, FAQs and schema markup so Google AI Overviews, featured snippets and voice assistants quote your brand as the answer to your customers' questions.",
+    tag: "Be the answer Google shows",
+body: "When someone asks Google a question, we work to make your business the answer it shows in AI Overviews, featured snippets and voice search.",
     icon: "bubble",
   },
   {
     title: "Generative Engine Optimization (GEO)",
     href: "/services/generative-engine-optimization/",
-    tag: "Get cited by AI",
-    body: "Entity consistency, structured data and third-party mentions that get your brand recommended by ChatGPT, Perplexity and Gemini — measured with a monthly AI visibility scan.",
+    tag: "Get recommended by AI",
+body: "When buyers ask ChatGPT, Perplexity or Gemini who to choose, we work to make sure your name comes up. We check it every month, so you can see the change.",
     icon: "spark",
   },
   {
     title: "Technical SEO",
     href: "/services/technical-seo/",
-    tag: "Fast, crawlable, indexable",
-    body: "Site audits, Core Web Vitals, crawl and index fixes, site architecture and schema — the technical foundation that search engines and AI models read before they rank or cite you.",
+    tag: "Fix what holds your site back",
+body: "We fix the hidden problems that stop Google and AI tools from reading your site properly: slow pages, broken links, missing pages and setup errors.",
     icon: "gear",
   },
   {
     title: "Web Design & Marketing Automation",
     href: "/services/web-design/",
-    tag: "Turn traffic into leads",
-    body: "Fast, conversion-focused websites and automated lead follow-up, so the traffic your SEO and ads generate becomes booked calls instead of bounced visits.",
+    tag: "Turn visitors into leads",
+body: "A fast, clear website that turns visitors into enquiries, plus automatic follow-ups so no lead is forgotten.",
     icon: "layout",
   },
 ] as const;
 
 const STATS = [
-  { value: "8", suffix: "+", label: "Years in SEO & marketing" },
-  { value: "4", suffix: "", label: "Search surfaces we optimize for: Google, ChatGPT, Perplexity and Gemini" },
-  { value: "0", suffix: "", label: "Lock-in contracts. Month to month, always" },
-  { value: "1", suffix: "", label: "Point of contact — the founder" },
+  { value: "0", suffix: "", label: "Long contracts. You stay because it works, not because you're locked in." },
+  { value: "100", suffix: "%", label: "Yours. Your website, ad accounts and data always stay in your name." },
+  { value: "0", suffix: "%", label: "Markup on ad spend. Your ad budget goes straight to Google or Meta." },
+  { value: "1", suffix: "", label: "Simple report every month: what we did, what changed and what comes next." },
+  { value: "8", suffix: "+", label: "Years of hands-on SEO and marketing behind every plan." },
 ];
 
 const INDUSTRIES = ["E-commerce & D2C", "SaaS & Tech", "Education", "Healthcare", "Local Businesses", "Real Estate", "Professional Services", "Startups"];
 
 const PROCESS = [
   {
-    title: "Audit your search, AI and ad visibility.",
-    body: "We run a full SEO audit, check where ChatGPT, Perplexity and Google AI Overviews mention you — or your competitors instead — and review your ad accounts and conversion tracking. You get a clear, prioritized list of what is holding growth back.",
+    title: "We find where you're losing customers.",
+    body: "We check your Google rankings, what AI tools say about you, your ads and your website. You get a short, clear list of what's holding you back and what to fix first.",
   },
   {
-    title: "Build the strategy and fix the foundations.",
-    body: "Technical SEO fixes, schema markup, keyword and content strategy, and campaign structure come first, so every channel we scale afterwards is built on a solid, measurable base.",
+    title: "We fix the basics and build your plan.",
+    body: "Tracking, site problems and missing pages get fixed first. That way, every rupee or dollar you spend after that works harder for you.",
   },
   {
-    title: "Grow, measure and scale what works.",
-    body: "Monthly content, link and brand-mention building, AEO and GEO optimization, and ongoing Google Ads and Meta Ads management — reported against leads and revenue, so you always know where your budget should go next.",
+    title: "We grow what works and show you the results.",
+    body: "Every month we create content, earn mentions, run and improve your ads, and send one simple report on leads, sales and what's next. You always know where your money is going.",
   },
 ];
 
@@ -361,7 +362,7 @@ function Hero() {
         <BrandMark className="relative h-14 w-14 drop-shadow-[0_12px_24px_rgba(34,33,238,0.35)]" />
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
-        <span className="lh-pill">SEO · AEO · GEO · Performance Marketing</span>
+        <span className="lh-pill">SEO · AI Search · Google &amp; Meta Ads</span>
       </motion.div>
       <motion.h1
         initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
@@ -369,9 +370,9 @@ function Hero() {
         transition={{ duration: 1, ease: EASE, delay: 0.1 }}
         className="mx-auto mt-8 max-w-5xl text-[3rem] font-normal leading-[0.98] tracking-[-0.045em] sm:text-[5rem] lg:text-[6.4rem]"
       >
-        <span className="lh-gradient-text">SEO &amp; Performance</span>
-        <br />
-        <span className="lh-gradient-text">Marketing Agency</span>
+        <span className="lh-gradient-text">Turn searches into</span>
+          <br />
+          <span className="lh-gradient-text">paying customers</span>
       </motion.h1>
       <motion.p
         initial={{ opacity: 0, y: 16 }}
@@ -389,9 +390,9 @@ function Hero() {
         transition={{ duration: 0.9, ease: EASE, delay: 0.3 }}
         className="mx-auto mt-8 max-w-xl text-base leading-relaxed text-[var(--lh-muted)] sm:text-lg"
       >
-        Boost Web Digital is a performance marketing and SEO agency. We combine search engine optimization, answer engine
-        optimization (AEO), generative engine optimization (GEO) and Google &amp; Meta Ads to grow your traffic, AI visibility
-        and qualified leads.
+        Boost Web Digital is an SEO and performance marketing agency. We help your business show up when people search on
+          Google, ask ChatGPT or scroll Instagram, then turn those visits into calls, leads and sales. One small team, one clear
+          plan and one simple report every month.
       </motion.p>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -400,7 +401,7 @@ function Hero() {
         className="mt-10 flex flex-wrap items-center justify-center gap-3"
       >
         <Link href="/services/" className="lh-btn-light">
-          <Roll>Explore Services</Roll>
+          <Roll>See What We Do</Roll>
         </Link>
         <Link href="/contact/" className="lh-btn-dark">
           <Roll>Get a Free Growth Audit</Roll>
@@ -506,21 +507,21 @@ function About() {
   return (
     <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-16 sm:py-24">
       <FadeUp>
-        <span className="lh-pill">About Us</span>
+        <span className="lh-pill">Sound familiar?</span>
       </FadeUp>
       <div className="mt-8 grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
         <div>
           <ScrollText
             as="h2"
-            text="A search-first digital marketing agency that helps brands get found on Google, cited by AI and chosen by customers."
+            text="Your customers are searching for what you sell right now. If they can't find you, they find your competitor."
             className="text-[2.1rem] font-normal leading-[1.08] tracking-[-0.035em] sm:text-[3.2rem]"
           />
           <FadeUp className="mt-12 max-w-md" delay={0.1}>
-            <h3 className="text-xl tracking-tight">Built for how people search in 2026</h3>
+            <h3 className="text-xl tracking-tight">Most businesses lose customers in three places</h3>
             <p className="mt-3 text-[var(--lh-muted)]">
-              Your customers compare options on Google, ask ChatGPT for recommendations and see your ads in their feeds. Most
-              agencies treat SEO, AI search and paid media as separate projects. We run them as one growth plan, so every
-              channel feeds the others instead of competing for budget.
+              They don&apos;t show up on Google. AI tools like ChatGPT recommend someone else. And the ad budget brings clicks,
+              not customers. On top of that, many agencies send reports nobody understands. We fix all three in one plan, and
+              explain every step in plain English.
             </p>
           </FadeUp>
         </div>
@@ -530,9 +531,9 @@ function About() {
             <BrandMark variant="inverse" className="relative h-12 w-12" />
             <ul className="relative flex flex-col gap-3">
               {[
-                { k: "Ranked", v: "on Google search" },
-                { k: "Cited", v: "by ChatGPT, Gemini & Perplexity" },
-                { k: "Chosen", v: "through Google & Meta Ads" },
+                { k: "Found", v: "when people search on Google" },
+                { k: "Recommended", v: "by ChatGPT, Gemini & Perplexity" },
+                { k: "Chosen", v: "through ads that bring real sales" },
               ].map((row) => (
                 <li key={row.k} className="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
                   <p className="text-lg font-medium">{row.k}</p>
@@ -547,7 +548,7 @@ function About() {
           </div>
           <div className="absolute -right-4 top-8 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_32px_rgba(11,11,16,0.12)]">
             <p className="text-sm font-medium">Founder-led</p>
-            <p className="text-xs text-[var(--lh-muted)]">No account managers</p>
+            <p className="text-xs text-[var(--lh-muted)]">You talk to the person doing the work</p>
           </div>
         </FadeUp>
       </div>
@@ -590,7 +591,7 @@ function Stats() {
   return (
     <section className="mx-auto mt-4 grid max-w-[1200px] gap-4 md:grid-cols-2">
       <div className="relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#03030a_0%,#0a1172_45%,#2b46e0_75%,#8fe9f4_100%)] p-8 text-white sm:p-10">
-        <h2 className="max-w-[14rem] text-white/60">Why brands choose Boost Web Digital</h2>
+        <h2 className="max-w-[16rem] text-white/60">What you get when you work with us</h2>
         <AnimatePresence mode="wait">
           <motion.div
             key={s.label}
@@ -623,8 +624,8 @@ function Stats() {
         <div>
           <h2 className="text-[2.2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.8rem]">Does ChatGPT recommend your brand?</h2>
           <p className="mt-4 max-w-sm text-[var(--lh-muted)]">
-            Ask for a free audit and we&apos;ll show you where you rank on Google, how often ChatGPT, Perplexity and Gemini mention
-            you, and which competitors they recommend instead.
+            Get a free audit. We&apos;ll show you where you rank on Google, whether ChatGPT, Perplexity and Gemini mention you,
+            and which competitors they recommend instead.
           </p>
         </div>
         <Link href="/contact/" className="lh-btn-dark self-start">
@@ -635,19 +636,19 @@ function Stats() {
   );
 }
 
-const SERVICE_TABS = ["Rank", "Get cited", "Convert"] as const;
+const SERVICE_TABS = ["Get found", "Get recommended", "Get customers"] as const;
 
 function Services() {
   return (
     <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
       <FadeUp className="text-center">
-        <span className="lh-pill">Our Services</span>
+        <span className="lh-pill">What we do</span>
         <h2 className="mx-auto mt-6 max-w-3xl text-[2.4rem] font-normal leading-[1.05] tracking-[-0.04em] sm:text-[3.6rem]">
-          SEO, AEO, GEO &amp; performance marketing services
+          Everything you need to get found and chosen
         </h2>
         <p className="mx-auto mt-5 max-w-2xl text-[var(--lh-muted)]">
-          One team for every way customers find you: Google search, AI answers and paid ads. Pick a single service or combine
-          them into a full-funnel growth plan.
+          Google search, AI answers and paid ads, handled by one team. Start with one service, or combine them into one growth
+          plan. Not sure where to start? The free audit will tell you.
         </p>
         <div className="mt-6 flex justify-center gap-2">
           {SERVICE_TABS.map((t) => (
@@ -686,10 +687,10 @@ function Mission() {
   return (
     <section className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] px-6 py-24 text-center sm:px-16 sm:py-32">
       <FadeUp>
-        <span className="lh-pill">Our Mission</span>
+        <span className="lh-pill">What success looks like</span>
       </FadeUp>
       <ScrollText
-        text="We combine search data, AI tools and performance media to make your brand the answer customers find first — on Google, in AI search and in their feeds."
+        text="Customers find you on Google, AI tools recommend you by name, your ads bring real sales, and you know exactly what your marketing money is doing."
         className="mx-auto mt-10 max-w-4xl text-[2.2rem] font-normal leading-[1.1] tracking-[-0.04em] sm:text-[3.6rem]"
       />
     </section>
@@ -702,7 +703,7 @@ function Industries() {
       <FadeUp className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <span className="lh-pill">Industries</span>
-          <h2 className="mt-5 max-w-md text-[2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">Digital marketing for growing businesses in every industry.</h2>
+          <h2 className="mt-5 max-w-md text-[2rem] leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">Built for growing businesses like yours.</h2>
         </div>
         <div className="flex max-w-xl flex-wrap gap-2">
           {INDUSTRIES.map((ind) => (
@@ -723,8 +724,8 @@ function Founder() {
       <FadeUp className="relative max-w-3xl">
         <p className="text-sm text-white/50">Our Founder</p>
         <blockquote className="mt-6 text-[1.9rem] leading-[1.15] tracking-[-0.03em] sm:text-[2.8rem]">
-          &ldquo;When someone asks Google or ChatGPT for the best option in your category, your brand should be the answer.
-          Every SEO, AEO and ad campaign we run works back from that.&rdquo;
+          &ldquo;Business owners deserve to know what their marketing money is doing. We do the work, explain it simply, and
+          measure it in customers, not clicks.&rdquo;
         </blockquote>
         <div className="mt-10 flex items-center gap-4">
           <BrandMark className="h-12 w-12" />
@@ -743,13 +744,13 @@ function Process() {
     <section className="lh-card mx-auto mt-4 max-w-[1200px] px-6 py-20 sm:px-12 sm:py-24">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <span className="lh-pill">Process</span>
+          <span className="lh-pill">How it works</span>
           <h2 className="mt-6 text-[2.6rem] font-normal leading-[1.02] tracking-[-0.045em] sm:text-[4rem]">
-            Our process,
+            Three simple
             <br />
-            <span className="text-[#9a9aa4]">driven by</span>
+            <span className="text-[#9a9aa4]">steps to</span>
             <br />
-            data.
+            growth.
           </h2>
         </div>
         <div className="flex flex-col gap-4">
@@ -777,8 +778,8 @@ function Pricing() {
     <section id="pricing" className="lh-card lh-dots mx-auto mt-4 max-w-[1200px] scroll-mt-24 px-6 py-20 sm:px-12 sm:py-24">
       <FadeUp className="text-center">
         <span className="lh-pill">Pricing Plans</span>
-        <h2 className="mx-auto mt-6 max-w-2xl text-[2.4rem] leading-[1.05] tracking-[-0.04em] sm:text-[3.4rem]">SEO &amp; performance marketing pricing</h2>
-        <p className="mx-auto mt-4 max-w-lg text-[var(--lh-muted)]">Flexible monthly plans for every growth stage. No lock-in contracts, no setup fee, and ad spend is paid directly to Google or Meta — never marked up.</p>
+        <h2 className="mx-auto mt-6 max-w-2xl text-[2.4rem] leading-[1.05] tracking-[-0.04em] sm:text-[3.4rem]">Simple monthly plans</h2>
+        <p className="mx-auto mt-4 max-w-lg text-[var(--lh-muted)]">Pick the plan that fits where your business is today. No long contracts, no setup fee, and your ad budget goes straight to Google or Meta, never marked up.</p>
         <div className="mt-8 inline-flex items-center gap-1 rounded-full bg-white p-1 shadow-[0_0_0_1px_rgba(11,11,16,0.08)]">
           {[false, true].map((y) => (
             <button
@@ -906,11 +907,11 @@ function FinalCta() {
         <BrandMark variant="inverse" className="mx-auto mb-6 h-14 w-14 drop-shadow-[0_12px_30px_rgba(10,17,114,0.45)]" />
         <span className="inline-flex rounded-[10px] bg-white/15 px-3 py-1.5 text-sm backdrop-blur">Get Started</span>
         <h2 className="mx-auto mt-8 max-w-4xl text-[3rem] font-normal leading-[0.98] tracking-[-0.045em] sm:text-[5.5rem]">
-          Ready to grow with SEO, AEO and paid ads?
+          Ready to get more customers from search?
         </h2>
         <p className="mx-auto mt-6 max-w-lg text-white/80">
-          Book a free growth audit. We&apos;ll show you where you&apos;re losing traffic, AI citations and leads — and exactly how
-          to win them back.
+          Book a free growth audit. We&apos;ll show you where you&apos;re losing customers today and the simplest way to win them
+          back. No pressure, no jargon.
         </p>
         <Link href="/contact/" className="lh-btn-light mt-10">
           <Roll>Get My Free Audit</Roll>
@@ -926,7 +927,7 @@ function Footer() {
       <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo className="-ml-3 h-14 w-auto" />
-          <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">Boost Web Digital is a performance marketing and SEO agency offering SEO, AEO, GEO, Google Ads and Meta Ads management for growing brands.</p>
+          <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">Boost Web Digital helps growing businesses get found on Google, recommended by AI and chosen through ads, with one team, one plan and one simple monthly report.</p>
         </div>
         <div>
           <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Work inquiries</p>
@@ -981,12 +982,12 @@ export function LighterHome() {
         <Dashboard />
         <About />
         <Marquee />
-        <Stats />
         <Services />
+        <Stats />
+        <Process />
         <Mission />
         <Industries />
         <Founder />
-        <Process />
         <Pricing />
         <Testimonials />
         <Faq />
