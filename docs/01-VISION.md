@@ -18,6 +18,6 @@ Healthcare practices: med spas, dental, dermatology, hair restoration/transplant
 
 ## The honesty rule
 
-**Kaja Hair Studio** (hair transplant & restoration) is the only real, nameable client with a genuine case study. Every other specialty on the site is aspirational positioning — the agency wants to serve them, but has no live proof yet.
+**Client A** (hair transplant & restoration) is the only real, nameable client with a genuine case study. Every other specialty on the site is aspirational positioning — the agency wants to serve them, but has no live proof yet.
 
 This distinction must be preserved everywhere: no fabricated testimonials, logos, or results for specialties without a real client. Where proof doesn't exist yet, say so honestly (see `WhyChooseUs.tsx`'s honest proof block) rather than implying false credibility. Trust is the product; a single fabricated claim undermines it more than an honest "we're new to this vertical" ever would.

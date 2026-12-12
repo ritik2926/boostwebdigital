@@ -7,7 +7,7 @@ This is the binding sitemap/IA reference for the site. Read it before creating a
 
 ## Honesty gate — read before building any specialty or case-study page
 
-Per the honesty hard rule in [CLAUDE.md](../CLAUDE.md): **Kaja Hair Studio (hair restoration) is the only vertical with a real, nameable result behind it.** Every other specialty hub below (dermatology, plastic surgery, med spa, dental, orthodontist, chiropractic, mental health) is aspirational positioning until a real client exists in that vertical.
+Per the honesty hard rule in [CLAUDE.md](../CLAUDE.md): **Client A (hair restoration) is the only vertical with a real, nameable result behind it.** Every other specialty hub below (dermatology, plastic surgery, med spa, dental, orthodontist, chiropractic, mental health) is aspirational positioning until a real client exists in that vertical.
 
 Concretely:
 - Specialty **hub** and **service-spoke** pages (marketing/SEO/ads/web-design explainer pages) can be built for any specialty at any time — they describe *what Boost Web Digital offers*, not a client result, so they don't trigger the honesty rule.
@@ -76,7 +76,7 @@ Concretely:
 
 ### 3 · Specialty hubs + service spokes (money layer)
 
-**Hair restoration is the P1 lead specialty** — not because of SERP softness like the others, but because it's the one vertical with a real, nameable result (Kaja Hair Studio) ready to back the claims on these pages immediately. See the honesty gate above.
+**Hair restoration is the P1 lead specialty** — not because of SERP softness like the others, but because it's the one vertical with a real, nameable result (Client A) ready to back the claims on these pages immediately. See the honesty gate above.
 
 | URL | Primary target | Pri |
 |---|---|---|

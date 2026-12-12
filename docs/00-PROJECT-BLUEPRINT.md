@@ -47,7 +47,7 @@ Full detail in [13-URL-ARCHITECTURE.md](13-URL-ARCHITECTURE.md), updated post-re
 |---|---|---|---|---|---|
 | 1 | **Hero** | Thesis: "healthcare-only," not generalist | Hook | Primary H1 target | The one signature moment (see §7 — still being defined, see open items) |
 | 2 | **Specialty recognition** *(merged)* | Fast ID, then deepens per-specialty on interaction with a one-line value prop + link | Reduces bounce; internal links to every specialty hub | High — internal-linking backbone | Staggered reveal, expand-on-interaction |
-| 3 | **Honest proof spotlight** | Kaja Hair Studio, presented with full confidence | Builds trust harder than generic trust bands | Feeds the case-study page | The real signature moment |
+| 3 | **Honest proof spotlight** | Client A, presented with full confidence | Builds trust harder than generic trust bands | Feeds the case-study page | The real signature moment |
 | 4 | **Why Boost Web Digital** | Differentiators + the confident exclusion statement (§1) | Objection handling | E-E-A-T | Restrained |
 | 5 | **Featured Services** | SEO / AI Search / Web Design / Google Ads → `/services/` | Internal linking equity | Pages an LLM cites | Card hover depth |
 | 6 | **Our Process** *(conditional)* | Only if a real, distinct process exists — cut entirely rather than fabricate a generic 3-step | Reduces perceived risk | Minor | Genuine scroll sequence, if real |

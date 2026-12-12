@@ -295,7 +295,7 @@ function Showcase({ url, side, children }: { url: string; side?: React.ReactNode
               <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
             </span>
-            <span className="flex-1 truncate rounded-md bg-white px-3 py-1 text-center text-[11px] text-[var(--lh-muted)] ring-1 ring-black/5">{url.replace("yourbrand.com", brand.domain)}</span>
+            <span className="flex-1 truncate rounded-md bg-white px-3 py-1 text-center text-[11px] text-[var(--lh-muted)] ring-1 ring-black/5">{brand.custom && url.startsWith("Search results") ? `Search results · what is ${brand.name.toLowerCase()}` : url.replace("yourbrand.com", brand.domain)}</span>
             <span className="hidden text-[10px] text-[var(--lh-muted)] sm:block">{brand.custom ? "Illustrative example · not real data" : "Illustrative dashboard · sample data"}</span>
           </div>
           <div className={side ? "grid grid-cols-1 md:grid-cols-[1fr_260px]" : ""}>

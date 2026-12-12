@@ -39,7 +39,7 @@ Never use "click here" or "learn more" as the entire anchor for any of these —
 
 | URL / slug | What it is | Waiting on |
 |---|---|---|
-| `/hair-restoration-marketing/` | Specialty hub — the flagship specialty (real client, Kaja Hair Studio) | Not built. Confirmed 404 live. Data exists in `src/lib/specialties.ts` but is correctly gated (`built` flag unset) so it renders as a non-clickable card, not a link. |
+| `/hair-restoration-marketing/` | Specialty hub — the flagship specialty (real client, Client A) | Not built. Confirmed 404 live. Data exists in `src/lib/specialties.ts` but is correctly gated (`built` flag unset) so it renders as a non-clickable card, not a link. |
 | `/med-spa-marketing/` | Specialty hub | Not built. 404 live, correctly gated. |
 | `/plastic-surgery-marketing/` | Specialty hub | Not built. 404 live, correctly gated. |
 | `/orthodontist-marketing/` | Specialty hub | Not built. 404 live, correctly gated. |
@@ -71,7 +71,7 @@ Every post must link to: **its specialty hub, one service hub, and the checker.*
 
 - *The Ultimate Guide to Med Spa Marketing (2026)* has no live specialty hub (`/med-spa-marketing/` doesn't exist) — links "**GEO — Generative Engine Optimization**" → `/ai-visibility-geo/` and "**Local SEO**" → `/healthcare-seo/` instead. The checker link comes from the sitewide `InlineCheckerCta` component already injected mid-article by `blog/[slug]/page.tsx`, not from this transform.
 - *Why Healthcare Practices Are Invisible in AI Search* links "**dermatology practice**" (inside a sentence that already discusses one) → `/dermatology-marketing/`, and "**review profile**" → `/healthcare-reputation-management/`. Same checker CTA, same mechanism.
-- **Flag, not yet fixable from this repo:** the "dermatology practice" sentence in the second post ("A dermatology practice we looked at recently holds the #1 organic spot…") reads as an implied real case example with no bracket marking it hypothetical. Dermatology has no real case study per CLAUDE.md's honesty rule (Kaja Hair Studio is the only nameable client). This is WordPress-hosted prose, outside this repo's edit surface — needs a WordPress-side edit, not a code fix.
+- **Flag, not yet fixable from this repo:** the "dermatology practice" sentence in the second post ("A dermatology practice we looked at recently holds the #1 organic spot…") reads as an implied real case example with no bracket marking it hypothetical. Dermatology has no real case study per CLAUDE.md's honesty rule (Client A is the only nameable client). This is WordPress-hosted prose, outside this repo's edit surface — needs a WordPress-side edit, not a code fix.
 - The closing CTA on every post used to be a dead `<button>` with no `onClick` and no destination — fixed to a real `<Link href="/contact/">` in the same pass (the default copy describes the paid GEO consulting service, so `/contact/` is correct, not the checker).
 
 ---

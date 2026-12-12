@@ -5,7 +5,7 @@
 - Next.js project (App Router, TypeScript, Tailwind, `src/` dir, Turbopack), Git + GitHub set up
 - Light/dark theme system working end-to-end
 - Brand accent color and Geist + Fraunces typography wired through Tailwind
-- Full homepage: Navbar → Hero → Who We Serve → Why Choose Us (with honest Kaja Hair Studio proof point) → Final CTA → Footer
+- Full homepage: Navbar → Hero → Who We Serve → Why Choose Us (with honest Client A proof point) → Final CTA → Footer
 - Scroll-triggered and staggered entrance animations via Framer Motion throughout
 - `about/page.tsx` exists (placeholder-level content)
 - Headless WordPress blog (2026-08-22) — `/blogs/` and `/blog/[slug]/` pull live from `blog.boostwebdigital.com`'s REST API via `src/lib/blog/wordpress.ts`; the old local-MDX system (`content/blog/`, `src/lib/blog/local.ts`) is gone. See [08-CMS.md](08-CMS.md) for what's actually wired up vs. still a gap.
