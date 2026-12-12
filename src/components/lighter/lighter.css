@@ -261,3 +261,53 @@
   .lh-chip:hover { color: var(--lh-ink); border-color: rgba(11, 11, 16, 0.2); }
   .lh-chip[aria-pressed="true"] { background: var(--lh-ink); border-color: var(--lh-ink); color: #fff; }
 }
+
+/*
+  Full-width layout (2026-12-13).
+  Every page section now runs edge to edge: backgrounds fill the screen while
+  text and grids stay in a centred 1200px column, so long lines never get too
+  wide on big monitors. Unlayered on purpose, so it beats the Tailwind
+  utilities (mt-4, rounded-[32px], max-w-[1200px]) on the section tags.
+*/
+.lh-root {
+  background: #fff;
+}
+.lh-root > main {
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+.lh-root main section.max-w-\[1200px\] {
+  max-width: none;
+  margin-top: 0;
+  border-radius: 0;
+  padding-left: max(1.25rem, calc((100% - 1200px) / 2));
+  padding-right: max(1.25rem, calc((100% - 1200px) / 2));
+}
+@media (min-width: 640px) {
+  .lh-root main section.max-w-\[1200px\] {
+    padding-left: max(2.5rem, calc((100% - 1200px) / 2));
+    padding-right: max(2.5rem, calc((100% - 1200px) / 2));
+  }
+}
+/* The scrolling services strip stays full bleed. */
+.lh-root main section.max-w-\[1200px\]:has(.lh-marquee) {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* A thin line between two plain white sections so they don't run together. */
+.lh-root main section.lh-card + section.lh-card {
+  border-top: 1px solid var(--lh-line);
+}
+/* Two-card rows (homepage "What you get", contact page) sit on a soft grey band. */
+.lh-root main section.max-w-\[1200px\].grid {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  background: var(--lh-bg);
+}
+@media (min-width: 1024px) {
+  .lh-root main section.max-w-\[1200px\].grid {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+}
