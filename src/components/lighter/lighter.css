@@ -311,3 +311,12 @@
     padding-bottom: 2.5rem;
   }
 }
+/* Sticky menu: a frosted full-width bar so page content doesn't show through behind it. */
+.lh-root > header {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--lh-line);
+}
