@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { ORGANIZATION, breadcrumb } from "@/lib/schema";
-import { CtaBand, PageHero, Shell } from "@/components/lighter/ui";
+import { CtaBand, Shell } from "@/components/lighter/ui";
 import { WorkView } from "@/components/lighter/work";
 
 const SITE_URL = "https://boostwebdigital.com";
@@ -40,13 +40,6 @@ export default function WorkPage() {
   return (
     <Shell>
       <JsonLd data={graph} />
-      <PageHero
-        eyebrow="Our work"
-        title="Websites and growth we've built for real brands"
-        sub="A look at the websites, SEO, AI search, ads and content we've delivered. Every brand here is a real client, and we only share results they've approved."
-        crumbs={[{ label: "Home", href: "/" }, { label: "Work" }]}
-        secondary={{ label: "Our Services", href: "/services/" }}
-      />
       <WorkView />
       <CtaBand
         title="Want your brand on this page?"
