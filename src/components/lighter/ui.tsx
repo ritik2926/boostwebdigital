@@ -19,6 +19,7 @@ export const EASE = [0.22, 0.61, 0.36, 1] as const;
 export const NAV = [
   { label: "About", href: "/about/" },
   { label: "Services", href: "/services/" },
+  { label: "Work", href: "/work/" },
   { label: "Blog", href: "/blogs/" },
   { label: "Contact", href: "/contact/" },
 ];

@@ -135,6 +135,7 @@ const TESTIMONIALS: Array<{ quote: string; name: string; role: string }> = [];
 const NAV = [
   { label: "About", href: "/about/" },
   { label: "Services", href: "/services/" },
+  { label: "Work", href: "/work/" },
   { label: "Blog", href: "/blogs/" },
   { label: "Contact", href: "/contact/" },
 ];
