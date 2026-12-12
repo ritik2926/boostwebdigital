@@ -190,17 +190,18 @@ function toBrand(raw: string): Brand | null {
   return { domain, name, handle, custom: true };
 }
 
+// Kept in memory only: a refresh or leaving the page shows the default again.
+let currentBrand: Brand = DEFAULT_BRAND;
+
 function useBrand(): Brand {
   const [brand, setBrand] = useState<Brand>(DEFAULT_BRAND);
   useEffect(() => {
-    const read = () => {
-      try {
-        const v = localStorage.getItem(BRAND_KEY);
-        setBrand((v && toBrand(v)) || DEFAULT_BRAND);
-      } catch {
-        setBrand(DEFAULT_BRAND);
-      }
-    };
+    try {
+      localStorage.removeItem(BRAND_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    const read = () => setBrand(currentBrand);
     read();
     window.addEventListener("bwd-brand", read);
     return () => window.removeEventListener("bwd-brand", read);
@@ -209,12 +210,7 @@ function useBrand(): Brand {
 }
 
 function saveBrand(domain: string | null) {
-  try {
-    if (domain) localStorage.setItem(BRAND_KEY, domain);
-    else localStorage.removeItem(BRAND_KEY);
-  } catch {
-    /* storage unavailable: keep the default brand */
-  }
+  currentBrand = (domain && toBrand(domain)) || DEFAULT_BRAND;
   window.dispatchEvent(new Event("bwd-brand"));
 }
 
@@ -454,6 +450,7 @@ function BrandBar() {
   const [err, setErr] = useState(false);
   const [popup, setPopup] = useState<Brand | null>(null);
   const closePopup = useCallback(() => setPopup(null), []);
+  useEffect(() => () => saveBrand(null), []);
   return (
     <div className="relative mx-auto mb-8 max-w-[640px] text-center text-white">
       <p className="text-sm text-white/80">{brand.custom ? "Here's what growth could look like for" : "Picture this for your business"}</p>
