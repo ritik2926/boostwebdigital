@@ -10,7 +10,8 @@
  * "Illustrative dashboard · sample data". No third-party logos are used.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
@@ -217,10 +218,242 @@ function saveBrand(domain: string | null) {
   window.dispatchEvent(new Event("bwd-brand"));
 }
 
+const AUDIT_BUDGETS = ["Under $1,500", "$1,500–$3,500", "$3,500+", "Not sure yet"];
+const AUDIT_GOALS = ["More Google traffic", "Get recommended by AI", "More leads from ads", "A better website"];
+
+/** Lead form that opens after a visitor enters their website in the BrandBar. */
+function AuditPopup({ brand, onClose }: { brand: Brand; onClose: () => void }) {
+  const [business, setBusiness] = useState(brand.custom ? brand.name : "");
+  const [site, setSite] = useState(brand.custom ? brand.domain : "");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [goals, setGoals] = useState<string[]>([]);
+  const [budget, setBudget] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [renderedAt] = useState(() => Date.now());
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [serverError, setServerError] = useState("");
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setHost(document.getElementById("top") ?? document.body);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const t = setTimeout(() => nameRef.current?.focus(), 80);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(t);
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  async function submit(ev: FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    if (honeypot) return;
+    const e: Record<string, string> = {};
+    if (business.trim().length < 2) e.business = "Enter your business name.";
+    if (name.trim().length < 2) e.name = "Enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) e.email = "Enter a valid email address.";
+    if (!budget) e.budget = "Pick a monthly budget.";
+    setErrors(e);
+    if (Object.keys(e).length) return;
+
+    setStatus("sending");
+    setServerError("");
+    const fd = new FormData();
+    fd.append("name", name.trim());
+    fd.append("email", email.trim());
+    fd.append(
+      "message",
+      [
+        'Free growth audit request (from the "Show my growth" box)',
+        `Business: ${business.trim()}`,
+        `Website: ${site.trim() || "Not given"}`,
+        `Phone / WhatsApp: ${phone.trim() || "Not given"}`,
+      ].join("\n"),
+    );
+    fd.append("budget", budget);
+    fd.append("needs", JSON.stringify(goals));
+    fd.append("rendered-at", String(renderedAt));
+    try {
+      const res = await fetch("/api/contact/", { method: "POST", body: fd });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setServerError(data.message ?? "Something went wrong. Please email us directly instead.");
+        setStatus("error");
+        return;
+      }
+      setStatus("done");
+    } catch {
+      setServerError("Something went wrong. Please email us directly instead.");
+      setStatus("error");
+    }
+  }
+
+  if (!host) return null;
+  const firstName = name.trim().split(/\s+/)[0];
+
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[rgba(11,11,16,0.55)] p-3 backdrop-blur-sm sm:items-center"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="audit-title"
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.35, ease: EASE }}
+        className="relative max-h-[92vh] w-full max-w-[520px] overflow-y-auto rounded-[28px] bg-white p-6 text-left text-[var(--lh-ink)] shadow-2xl sm:p-8"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-[var(--lh-bg)] text-lg text-[var(--lh-muted)] hover:text-[var(--lh-ink)]"
+        >
+          ×
+        </button>
+
+        {status === "done" ? (
+          <div className="py-8 text-center">
+            <span className="lh-gradient mx-auto grid h-14 w-14 place-items-center rounded-full text-2xl text-white">✓</span>
+            <h3 id="audit-title" className="mt-5 text-2xl tracking-[-0.03em]">
+              Thanks{firstName ? `, ${firstName}` : ""}. Your audit request is in.
+            </h3>
+            <p className="mx-auto mt-3 max-w-sm text-sm text-[var(--lh-muted)]">
+              We&apos;ll look at {site.trim() || "your website"} and reply within one business day. Close this box to see the example
+              growth view for {business.trim() || "your brand"}.
+            </p>
+            <button type="button" onClick={onClose} className="lh-btn-dark mt-7">
+              See my growth view
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} noValidate className="relative flex flex-col gap-4">
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label htmlFor="audit-company-website">Leave this field blank</label>
+              <input id="audit-company-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+            </div>
+
+            <div className="pr-10">
+              <span className="lh-pill">Free growth audit</span>
+              <h3 id="audit-title" className="mt-4 text-[1.7rem] leading-[1.1] tracking-[-0.03em]">
+                See how {business.trim() || "your business"} can grow
+              </h3>
+              <p className="mt-2 text-sm text-[var(--lh-muted)]">
+                Tell us where to send it. We&apos;ll check your Google rankings, what AI tools say about you and where you&apos;re
+                losing customers, then reply within one business day.
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="audit-business" className="mb-1.5 block text-sm font-medium">
+                  Business name
+                </label>
+                <input id="audit-business" className="lh-field" value={business} onChange={(e) => setBusiness(e.target.value)} autoComplete="organization" aria-invalid={!!errors.business} />
+                {errors.business && <p role="alert" className="mt-1 text-[12px] text-[#c02f2f]">{errors.business}</p>}
+              </div>
+              <div>
+                <label htmlFor="audit-site" className="mb-1.5 block text-sm font-medium">
+                  Website
+                </label>
+                <input id="audit-site" className="lh-field" value={site} onChange={(e) => setSite(e.target.value)} autoComplete="url" placeholder="yourwebsite.com" />
+              </div>
+              <div>
+                <label htmlFor="audit-name" className="mb-1.5 block text-sm font-medium">
+                  Your name
+                </label>
+                <input id="audit-name" ref={nameRef} className="lh-field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Jane Smith" aria-invalid={!!errors.name} />
+                {errors.name && <p role="alert" className="mt-1 text-[12px] text-[#c02f2f]">{errors.name}</p>}
+              </div>
+              <div>
+                <label htmlFor="audit-email" className="mb-1.5 block text-sm font-medium">
+                  Email
+                </label>
+                <input id="audit-email" type="email" className="lh-field" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="jane@company.com" aria-invalid={!!errors.email} />
+                {errors.email && <p role="alert" className="mt-1 text-[12px] text-[#c02f2f]">{errors.email}</p>}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="audit-phone" className="mb-1.5 block text-sm font-medium">
+                Phone or WhatsApp <span className="font-normal text-[var(--lh-muted)]">(optional)</span>
+              </label>
+              <input id="audit-phone" type="tel" className="lh-field" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+91 98765 43210" />
+            </div>
+
+            <fieldset>
+              <legend className="mb-1.5 block text-sm font-medium">
+                What do you want more of? <span className="font-normal text-[var(--lh-muted)]">(pick any)</span>
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {AUDIT_GOALS.map((g) => (
+                  <button key={g} type="button" aria-pressed={goals.includes(g)} onClick={() => setGoals((c) => (c.includes(g) ? c.filter((x) => x !== g) : [...c, g]))} className="lh-chip">
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="mb-1.5 block text-sm font-medium">Monthly marketing budget</legend>
+              <div className="flex flex-wrap gap-2">
+                {AUDIT_BUDGETS.map((b) => (
+                  <button key={b} type="button" aria-pressed={budget === b} onClick={() => setBudget(b)} className="lh-chip">
+                    {b}
+                  </button>
+                ))}
+              </div>
+              {errors.budget && <p role="alert" className="mt-1 text-[12px] text-[#c02f2f]">{errors.budget}</p>}
+            </fieldset>
+
+            {serverError && (
+              <p role="alert" className="rounded-[14px] bg-[#fdecec] px-4 py-3 text-sm text-[#a12626]">
+                {serverError}{" "}
+                <a href="mailto:ritik@boostwebdigital.com" className="underline">
+                  ritik@boostwebdigital.com
+                </a>
+              </p>
+            )}
+
+            <button type="submit" disabled={status === "sending"} className="lh-btn-dark w-full disabled:opacity-60">
+              {status === "sending" ? "Sending…" : "Get my free audit"}
+            </button>
+            <p className="-mt-1 text-center text-[11px] text-[var(--lh-muted)]">
+              No spam. We only use this to send your audit. See our{" "}
+              <a href="/privacy/" className="underline">
+                Privacy Policy
+              </a>
+              .
+            </p>
+          </form>
+        )}
+      </motion.div>
+    </motion.div>,
+    host,
+  );
+}
+
 function BrandBar() {
   const brand = useBrand();
   const [val, setVal] = useState("");
   const [err, setErr] = useState(false);
+  const [popup, setPopup] = useState<Brand | null>(null);
+  const closePopup = useCallback(() => setPopup(null), []);
   return (
     <div className="relative mx-auto mb-8 max-w-[640px] text-center text-white">
       <p className="text-sm text-white/80">{brand.custom ? "Here's what growth could look like for" : "Picture this for your business"}</p>
@@ -228,6 +461,9 @@ function BrandBar() {
         {brand.custom ? (
           <motion.div key="set" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 flex flex-wrap items-center justify-center gap-3">
             <span className="text-[1.6rem] font-medium tracking-[-0.02em] sm:text-[2rem]">{brand.domain}</span>
+            <button type="button" onClick={() => setPopup(brand)} className="rounded-full bg-white px-3 py-1 text-xs text-[#0b0b10] hover:bg-white/90">
+              Get my free audit
+            </button>
             <button type="button" onClick={() => saveBrand(null)} className="rounded-full bg-white/15 px-3 py-1 text-xs backdrop-blur hover:bg-white/25">
               Change
             </button>
@@ -244,6 +480,7 @@ function BrandBar() {
               if (!b) return setErr(true);
               setErr(false);
               saveBrand(b.domain);
+              setPopup(b);
             }}
             className="mx-auto mt-3 flex max-w-[460px] items-center gap-2 rounded-full bg-white p-1.5 shadow-xl"
           >
@@ -269,6 +506,7 @@ function BrandBar() {
       </AnimatePresence>
       {err && <p className="mt-2 text-xs text-white">Enter a website like yourwebsite.com</p>}
       <p className="mt-2 text-[11px] text-white/60">An illustrative example, not your real data.</p>
+      {popup && <AuditPopup brand={popup} onClose={closePopup} />}
     </div>
   );
 }
