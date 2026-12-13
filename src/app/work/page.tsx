@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { ORGANIZATION, breadcrumb } from "@/lib/schema";
-import { CtaBand, Shell } from "@/components/lighter/ui";
+import { Shell } from "@/components/lighter/ui";
 import { WorkView } from "@/components/lighter/work";
 
 const SITE_URL = "https://boostwebdigital.com";
@@ -41,10 +41,6 @@ export default function WorkPage() {
     <Shell>
       <JsonLd data={graph} />
       <WorkView />
-      <CtaBand
-        title="Want your brand on this page?"
-        sub="Book a free growth audit. We'll show you what we'd build for your business and how it brings in more customers."
-      />
     </Shell>
   );
 }
