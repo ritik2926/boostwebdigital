@@ -5,7 +5,7 @@
  * Same look and motion as the homepage (LighterHome.tsx) and lighter.css.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
@@ -13,6 +13,7 @@ import "./lighter.css";
 import type { IconName, ServiceContent } from "@/content/services";
 import type { ServiceExtra } from "@/content/services-extra";
 import { ServiceDashboard } from "./dashboards";
+import { getConfirmedSocialLinks } from "@/lib/socialLinks";
 
 export const EASE = [0.22, 0.61, 0.36, 1] as const;
 
@@ -24,15 +25,17 @@ export const NAV = [
   { label: "Contact", href: "/contact/" },
 ];
 
-export const SERVICE_LINKS = [
-  { label: "Performance Marketing", href: "/services/performance-marketing/" },
-  { label: "SEO Services", href: "/services/seo/" },
-  { label: "Technical SEO", href: "/services/technical-seo/" },
-  { label: "AEO", href: "/services/answer-engine-optimization/" },
-  { label: "GEO", href: "/services/generative-engine-optimization/" },
-  { label: "Google Ads", href: "/services/google-ads/" },
-  { label: "Meta Ads", href: "/services/meta-ads/" },
-  { label: "Web Design", href: "/services/web-design/" },
+/** Feeds the Services dropdown in Nav and the footer Services column. */
+export const SERVICE_LINKS: Array<{ label: string; href: string; desc: string; icon: IconName }> = [
+  { label: "SEO Services", href: "/services/seo/", desc: "Rank higher on Google", icon: "search" },
+  { label: "Shopify SEO", href: "/shopify-seo-services/", desc: "Turn store searches into sales", icon: "target" },
+  { label: "Technical SEO", href: "/services/technical-seo/", desc: "Speed, indexing and site health", icon: "gear" },
+  { label: "AEO", href: "/services/answer-engine-optimization/", desc: "Win answer boxes and AI Overviews", icon: "bubble" },
+  { label: "GEO", href: "/services/generative-engine-optimization/", desc: "Get recommended by ChatGPT", icon: "spark" },
+  { label: "Performance Marketing", href: "/services/performance-marketing/", desc: "Ads measured in sales", icon: "chart" },
+  { label: "Google Ads", href: "/services/google-ads/", desc: "Reach people ready to buy", icon: "target" },
+  { label: "Meta Ads", href: "/services/meta-ads/", desc: "Facebook and Instagram ads that sell", icon: "users" },
+  { label: "Web Design", href: "/services/web-design/", desc: "Fast sites built to convert", icon: "layout" },
 ];
 
 export function FadeUp({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -136,8 +139,113 @@ export function Logo({ className = "h-9 w-auto" }: { className?: string }) {
 
 const PILL_SHADOW = "shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)]";
 
+/** Desktop "Services" item: opens on hover, click or keyboard; Escape closes it. */
+function ServicesMenu() {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  const show = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  const hide = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 120);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        btnRef.current?.focus();
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative"
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <button
+        ref={btnRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls="services-menu"
+        onClick={() => setOpen((v) => !v)}
+        className={`lh-roll-host flex items-center gap-1 rounded-full px-4 py-1.5 text-sm transition-colors hover:bg-[var(--lh-bg)] ${open ? "bg-[var(--lh-bg)]" : ""}`}
+      >
+        <Roll>Services</Roll>
+        <svg viewBox="0 0 24 24" aria-hidden className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+          <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="services-menu"
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: EASE }}
+            className="absolute left-1/2 top-full z-50 w-[640px] -translate-x-1/2 pt-3"
+          >
+            <div className={`rounded-[28px] bg-white p-3 ${PILL_SHADOW}`}>
+              <ul className="grid grid-cols-2 gap-1">
+                {SERVICE_LINKS.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      onClick={() => setOpen(false)}
+                      className="group flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-[var(--lh-bg)] focus-visible:bg-[var(--lh-bg)]"
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--lh-bg)] text-[var(--lh-brand)] transition-colors group-hover:bg-white">
+                        <Icon name={l.icon} className="h-4 w-4" />
+                      </span>
+                      <span>
+                        <span className="block text-sm font-medium">{l.label}</span>
+                        <span className="block text-xs text-[var(--lh-muted)]">{l.desc}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/services/"
+                onClick={() => setOpen(false)}
+                className="mt-2 flex items-center justify-between rounded-2xl bg-[#0b0b10] px-5 py-3.5 text-sm text-white transition-colors hover:bg-[var(--lh-brand)]"
+              >
+                <span>All services: not sure where to start? We&apos;ll recommend a plan.</span>
+                <Icon name="arrow" className="h-4 w-4" />
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 px-4 pt-4">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between px-2 py-1">
@@ -145,11 +253,15 @@ export function Nav() {
           <Logo className="h-9 w-auto" />
         </div>
         <nav className={`hidden rounded-full bg-white px-2 py-1.5 md:flex ${PILL_SHADOW}`}>
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="lh-roll-host rounded-full px-4 py-1.5 text-sm transition-colors hover:bg-[var(--lh-bg)]">
-              <Roll>{n.label}</Roll>
-            </Link>
-          ))}
+          {NAV.map((n) =>
+            n.href === "/services/" ? (
+              <ServicesMenu key={n.href} />
+            ) : (
+              <Link key={n.href} href={n.href} className="lh-roll-host rounded-full px-4 py-1.5 text-sm transition-colors hover:bg-[var(--lh-bg)]">
+                <Roll>{n.label}</Roll>
+              </Link>
+            )
+          )}
         </nav>
         <Link href="/contact/" className="lh-btn-dark hidden md:inline-flex">
           <Roll>Start a Project</Roll>
@@ -170,13 +282,58 @@ export function Nav() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="mx-auto mt-2 flex max-w-[1200px] flex-col gap-1 rounded-3xl bg-white p-3 shadow-lg md:hidden"
+            className="mx-auto mt-2 flex max-h-[calc(100dvh-6rem)] max-w-[1200px] flex-col gap-1 overflow-y-auto overscroll-contain rounded-3xl bg-white p-3 shadow-lg md:hidden"
           >
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base">
-                {n.label}
-              </Link>
-            ))}
+            {NAV.map((n) =>
+              n.href === "/services/" ? (
+                <div key={n.href}>
+                  <button
+                    type="button"
+                    aria-expanded={servicesOpen}
+                    aria-controls="mobile-services"
+                    onClick={() => setServicesOpen((v) => !v)}
+                    className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-base"
+                  >
+                    Services
+                    <motion.span animate={{ rotate: servicesOpen ? 45 : 0 }} transition={{ duration: 0.25 }}>
+                      <Icon name="plus" className="h-4 w-4" />
+                    </motion.span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {servicesOpen && (
+                      <motion.ul
+                        id="mobile-services"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: EASE }}
+                        className="overflow-hidden"
+                      >
+                        {SERVICE_LINKS.map((l) => (
+                          <li key={l.href}>
+                            <Link href={l.href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm hover:bg-[var(--lh-bg)]">
+                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--lh-bg)] text-[var(--lh-brand)]">
+                                <Icon name={l.icon} className="h-4 w-4" />
+                              </span>
+                              {l.label}
+                            </Link>
+                          </li>
+                        ))}
+                        <li>
+                          <Link href="/services/" onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-2.5 text-sm font-medium text-[var(--lh-brand)]">
+                            All services →
+                          </Link>
+                        </li>
+                      </motion.ul>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base">
+                  {n.label}
+                </Link>
+              )
+            )}
             <Link href="/contact/" className="lh-btn-dark mt-1">
               <Roll>Start a Project</Roll>
             </Link>
@@ -187,11 +344,69 @@ export function Nav() {
   );
 }
 
+const FOOTER_CLOCKS = [
+  { city: "Amritsar", tz: "Asia/Kolkata" },
+  { city: "London", tz: "Europe/London" },
+  { city: "New York", tz: "America/New_York" },
+  { city: "Sydney", tz: "Australia/Sydney" },
+];
+
+function SocialIcon({ id }: { id: string }) {
+  const c = { fill: "currentColor" };
+  if (id === "linkedin")
+    return (
+      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+        <path {...c} d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.3 21 14.7V21h-4v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21H9z" />
+      </svg>
+    );
+  if (id === "facebook")
+    return (
+      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+        <path {...c} d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.87.25-1.45 1.5-1.45h1.6V4.47c-.28-.04-1.22-.12-2.32-.12-2.3 0-3.88 1.4-3.88 3.98v2.17H8v3h2.4V21z" />
+      </svg>
+    );
+  if (id === "instagram")
+    return (
+      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="17.2" cy="6.8" r="1.1" {...c} />
+      </svg>
+    );
+  return <Icon name="arrow" className="h-4 w-4" />;
+}
+
+/** Live local times for the cities we work across. Blank on the server, filled in after mount. */
+function FooterClocks() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 30_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, []);
+  return (
+    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--lh-muted)]">
+      {FOOTER_CLOCKS.map((c) => (
+        <li key={c.city}>
+          {c.city}{" "}
+          <span className="tabular-nums text-[var(--lh-ink)]">
+            {now ? now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: c.tz }) : "--:--"}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function FooterCol({ title, links }: { title: string; links: Array<{ label: string; href: string }> }) {
   return (
     <div>
       <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">{title}</p>
-      <ul className="mt-4 flex flex-col gap-2 text-sm">
+      <ul className="mt-4 flex flex-col gap-2.5 text-sm">
         {links.map((n) => (
           <li key={n.href}>
             <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
@@ -204,29 +419,101 @@ function FooterCol({ title, links }: { title: string; links: Array<{ label: stri
   );
 }
 
+/**
+ * Site footer: link columns, a status row with live local times, and a giant
+ * "boostweb" wordmark (with a soft reflection) that rises into view as the
+ * footer scrolls in. Shared by every page, homepage included.
+ */
 export function Footer() {
+  const reduce = useReducedMotion();
+  const socials = getConfirmedSocialLinks();
+  const reveal = {
+    initial: reduce ? false : { y: "60%", opacity: 0 },
+    whileInView: { y: "0%", opacity: 1 },
+    viewport: { once: true, margin: "0px 0px -10% 0px" },
+    transition: { duration: 1.4, ease: EASE },
+  } as const;
+
   return (
-    <footer className="mx-auto max-w-[1200px] px-6 pb-10 pt-20">
-      <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <Logo className="-ml-3 h-14 w-auto" />
-          <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">
-            Boost Web Digital helps growing businesses get found on Google, recommended by AI and chosen through ads, with one
-            team, one plan and one simple monthly report.
-          </p>
-          <a href="mailto:ritik@boostwebdigital.com" className="lh-roll-host mt-4 block text-sm hover:text-[var(--lh-brand)]">
-            <Roll>ritik@boostwebdigital.com</Roll>
-          </a>
+    <footer className="px-3 pb-3 pt-4 sm:px-4 sm:pb-4">
+      <div className="lh-card relative mx-auto max-w-[1200px] overflow-hidden px-6 pt-14 sm:px-12 sm:pt-16">
+        <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div>
+            <Logo className="-ml-1 h-10 w-auto" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[var(--lh-muted)]">
+              Boost Web Digital helps growing businesses get found on Google, recommended by AI and chosen through ads, with one team,
+              one plan and one simple monthly report.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href="/contact/" className="lh-btn-dark">
+                <Roll>Get a Free Audit</Roll>
+              </Link>
+              <a href="mailto:ritik@boostwebdigital.com" className="lh-roll-host text-sm hover:text-[var(--lh-brand)]">
+                <Roll>ritik@boostwebdigital.com</Roll>
+              </a>
+            </div>
+          </div>
+          <FooterCol title="Services" links={SERVICE_LINKS.slice(0, 5)} />
+          <FooterCol title="Paid & Web" links={[...SERVICE_LINKS.slice(5), { label: "All Services", href: "/services/" }]} />
+          <FooterCol title="Company" links={[{ label: "Home", href: "/" }, ...NAV.filter((n) => n.href !== "/services/"), { label: "Privacy Policy", href: "/privacy/" }]} />
         </div>
-        <FooterCol title="Services" links={SERVICE_LINKS} />
-        <FooterCol title="Company" links={[{ label: "Home", href: "/" }, ...NAV]} />
-        <FooterCol title="Legal" links={[{ label: "Privacy Policy", href: "/privacy/" }]} />
+
+        <div className="mt-14 flex flex-col gap-3 border-t border-[var(--lh-line)] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-xs">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            Replies within one working day
+          </p>
+          <FooterClocks />
+        </div>
+
+        <div aria-hidden className="relative mt-10 select-none text-[clamp(3rem,18.5vw,16.25rem)] font-semibold leading-[0.8] tracking-[-0.07em] sm:mt-14">
+          <motion.div {...reveal}>
+            <p className="whitespace-nowrap bg-[linear-gradient(180deg,#2b46e0_0%,#2221ee_45%,#0a1172_100%)] bg-clip-text pb-[0.02em] text-transparent">boostweb</p>
+          </motion.div>
+          <div className="relative h-[0.3em] overflow-hidden border-t border-[var(--lh-line)]">
+            <motion.p
+              initial={reduce ? false : { opacity: 0 }}
+              whileInView={{ opacity: 0.22 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.4, ease: EASE, delay: 0.4 }}
+              className="-mt-[0.5em] -scale-y-100 whitespace-nowrap bg-[linear-gradient(0deg,#2221ee_0%,#2221ee_30%,transparent_75%)] bg-clip-text text-transparent"
+            >
+              boostweb
+            </motion.p>
+          </div>
+        </div>
       </div>
-      <div className="mt-16 flex flex-col justify-between gap-4 border-t border-[var(--lh-line)] pt-6 text-xs text-[var(--lh-muted)] sm:flex-row">
-        <p>© {new Date().getFullYear()} Boost Web Digital. All rights reserved.</p>
-        <a href="#top" className="hover:text-[var(--lh-ink)]">
-          Back to top ↑
-        </a>
+
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-6 pb-2 pt-5 text-xs text-[var(--lh-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-12">
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <span>© {new Date().getFullYear()} Boost Web Digital</span>
+          <Link href="/privacy/" className="hover:text-[var(--lh-ink)]">
+            Privacy
+          </Link>
+          <a href="#top" className="hover:text-[var(--lh-ink)]">
+            Back to top ↑
+          </a>
+        </p>
+        {socials.length > 0 && (
+          <ul className="flex gap-2">
+            {socials.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`Boost Web Digital on ${s.platform}`}
+                  className="grid h-9 w-9 place-items-center rounded-full bg-white text-[var(--lh-ink)] shadow-[0_0_0_1px_rgba(11,11,16,0.06)] transition-colors hover:bg-[var(--lh-brand)] hover:text-white"
+                >
+                  <SocialIcon id={s.id} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </footer>
   );
