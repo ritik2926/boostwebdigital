@@ -436,7 +436,9 @@ export function Footer() {
 
   return (
     <footer className="px-3 pb-3 pt-4 sm:px-4 sm:pb-4">
-      <div className="lh-card relative mx-auto max-w-[1200px] overflow-hidden px-6 pt-14 sm:px-12 sm:pt-16">
+      {/* Full-width card like every page section; content stays in the centred 1200px column. */}
+      <div className="lh-card relative overflow-hidden px-6 pt-14 sm:px-12 sm:pt-16">
+        <div className="mx-auto max-w-[1200px]">
         <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <Logo className="-ml-1 h-10 w-auto" />
@@ -485,9 +487,10 @@ export function Footer() {
             </motion.p>
           </div>
         </div>
+        </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-6 pb-2 pt-5 text-xs text-[var(--lh-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-12">
+      <div className="mx-auto flex max-w-[calc(1200px+6rem)] flex-col gap-4 px-6 pb-2 pt-5 text-xs text-[var(--lh-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-12">
         <p className="flex flex-wrap gap-x-4 gap-y-1">
           <span>© {new Date().getFullYear()} Boost Web Digital</span>
           <Link href="/privacy/" className="hover:text-[var(--lh-ink)]">
