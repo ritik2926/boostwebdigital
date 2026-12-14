@@ -23,6 +23,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import "./lighter.css";
+import { Footer, Nav } from "./ui";
 import { FAQS } from "./content";
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
@@ -132,14 +133,6 @@ const PLANS = [
 // Add real testimonials only. The section stays hidden while this is empty.
 const TESTIMONIALS: Array<{ quote: string; name: string; role: string }> = [];
 
-const NAV = [
-  { label: "About", href: "/about/" },
-  { label: "Services", href: "/services/" },
-  { label: "Work", href: "/work/" },
-  { label: "Blog", href: "/blogs/" },
-  { label: "Contact", href: "/contact/" },
-];
-
 // ---------------------------------------------------------------------------
 // Motion helpers
 // ---------------------------------------------------------------------------
@@ -246,15 +239,6 @@ function Icon({ name, className = "h-5 w-5" }: { name: string; className?: strin
 // Sections
 // ---------------------------------------------------------------------------
 
-/** Full lockup. logo-light.svg = blue icon + black wordmark (light backgrounds). */
-function Logo({ className = "h-9 w-auto" }: { className?: string }) {
-  return (
-    <Link href="/" aria-label="Boost Web Digital home" className="flex items-center">
-      <Image src="/logo/logo-light.svg" alt="Boost Web Digital" width={973} height={330} unoptimized priority className={className} />
-    </Link>
-  );
-}
-
 const MARK_PATH =
   "M26.92,42.18v54.1s35.65,54.15,35.65,54.15h103.14s-17.81-27.06-17.81-27.06H62.8v-13.54h64.88c1.11,0,2.14.56,2.75,1.48l7.8,9.55v-12.17s-17.07-25.92-17.07-25.92H45.21v-13.54h55.75c1.11,0,2.14.56,2.75,1.48l7.71,9.41v-12.16s-16.98-25.79-16.98-25.79H26.92Z";
 
@@ -270,56 +254,7 @@ function BrandMark({ variant = "brand", className = "h-12 w-12" }: { variant?: "
   );
 }
 
-function Nav() {
-  const [open, setOpen] = useState(false);
-  return (
-    <header className="sticky top-0 z-40 px-4 pt-4">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between rounded-full px-2 py-1">
-        <div className="rounded-full bg-white/90 px-3 py-1 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] backdrop-blur">
-          <Logo className="h-9 w-auto" />
-        </div>
-        <nav className="hidden rounded-full bg-white px-2 py-1.5 shadow-[0_0_0_1px_rgba(11,11,16,0.05),0_6px_20px_rgba(11,11,16,0.06)] md:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="lh-roll-host rounded-full px-4 py-1.5 text-sm text-[var(--lh-ink)] transition-colors hover:bg-[var(--lh-bg)]">
-              <Roll>{n.label}</Roll>
-            </Link>
-          ))}
-        </nav>
-        <Link href="/contact/" className="lh-btn-dark hidden md:inline-flex">
-          <Roll>Start a Project</Roll>
-        </Link>
-        <button
-          type="button"
-          aria-label="Open menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-full bg-white shadow md:hidden"
-        >
-          <span className="block h-0.5 w-4 bg-[var(--lh-ink)] shadow-[0_5px_0_var(--lh-ink),0_-5px_0_var(--lh-ink)]" />
-        </button>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="mx-auto mt-2 flex max-w-[1200px] flex-col gap-1 rounded-3xl bg-white p-3 shadow-lg md:hidden"
-          >
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base">
-                {n.label}
-              </Link>
-            ))}
-            <Link href="/contact/" className="lh-btn-dark mt-1">
-              <Roll>Start a Project</Roll>
-            </Link>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </header>
-  );
-}
+/** Nav (with the Services dropdown) is shared from ./ui so every page gets the same menu. */
 
 const HERO_CHIPS = ["Google", "ChatGPT", "Perplexity", "Meta Ads"];
 
@@ -919,58 +854,6 @@ function FinalCta() {
         </Link>
       </FadeUp>
     </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="mx-auto max-w-[1200px] px-6 pb-10 pt-20">
-      <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <Logo className="-ml-3 h-14 w-auto" />
-          <p className="mt-4 max-w-xs text-sm text-[var(--lh-muted)]">Boost Web Digital helps growing businesses get found on Google, recommended by AI and chosen through ads, with one team, one plan and one simple monthly report.</p>
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Work inquiries</p>
-          <a href="mailto:ritik@boostwebdigital.com" className="lh-roll-host mt-4 block text-sm hover:text-[var(--lh-brand)]">
-            <Roll>ritik@boostwebdigital.com</Roll>
-          </a>
-          <Link href="/contact/" className="lh-roll-host mt-2 block text-sm hover:text-[var(--lh-brand)]">
-            <Roll>Book a call</Roll>
-          </Link>
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Navigation</p>
-          <ul className="mt-4 flex flex-col gap-2 text-sm">
-            {[{ label: "Home", href: "/" }, ...NAV].map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
-                  <Roll>{n.label}</Roll>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="text-xs uppercase tracking-[0.14em] text-[var(--lh-muted)]">Legal</p>
-          <ul className="mt-4 flex flex-col gap-2 text-sm">
-            {[{ label: "Privacy Policy", href: "/privacy/" }].map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className="lh-roll-host hover:text-[var(--lh-brand)]">
-                  <Roll>{n.label}</Roll>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="mt-16 flex flex-col justify-between gap-4 border-t border-[var(--lh-line)] pt-6 text-xs text-[var(--lh-muted)] sm:flex-row">
-        <p>© {new Date().getFullYear()} Boost Web Digital. All rights reserved.</p>
-        <a href="#top" className="hover:text-[var(--lh-ink)]">
-          Back to top ↑
-        </a>
-      </div>
-    </footer>
   );
 }
 
