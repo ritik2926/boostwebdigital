@@ -21,6 +21,7 @@ const PAGE_DATES: Record<string, string> = {
   "/": "2026-12-11",
   "/about/": "2026-12-11",
   "/services/": "2026-12-11",
+  "/shopify-seo-services/": "2026-12-14",
   "/work/": "2026-12-13",
   "/blogs/": "2026-12-11",
   "/contact/": "2026-12-11",
