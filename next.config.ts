@@ -39,6 +39,18 @@ const RETIRED_PAGES: Array<[string, string]> = [
   ["/design-lab/:path*", "/"],
 ];
 
+/**
+ * 2026-12-15: old healthcare blog posts were trashed in WordPress. Send their
+ * URLs (and any backlinks) to the closest live page.
+ */
+const RETIRED_POSTS: Array<[string, string]> = [
+  ["/blog/why-healthcare-practices-are-invisible-in-ai-search/", "/blog/how-to-get-recommended-by-chatgpt/"],
+  ["/blog/why-ai-names-a-directory-instead-of-your-practice/", "/blog/how-to-get-recommended-by-chatgpt/"],
+  ["/blog/how-often-do-ai-tools-recrawl-your-practice/", "/blogs/"],
+  ["/blog/the-ultimate-guide-to-med-spa-marketing-2026/", "/blogs/"],
+  ["/blog/medical-vs-cosmetic-dermatology-website-structure/", "/blogs/"],
+];
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: {
@@ -56,6 +68,7 @@ const nextConfig: NextConfig = {
       { source: "/sitemap.xml", destination: "/sitemap_index.xml", permanent: true },
       ...RETIRED_HEALTHCARE_PAGES.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...RETIRED_PAGES.map(([source, destination]) => ({ source, destination, permanent: true })),
+      ...RETIRED_POSTS.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
   async headers() {
