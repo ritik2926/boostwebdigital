@@ -58,7 +58,7 @@ export function PostCard({ post, delay = 0 }: { post: PostCardData; delay?: numb
   return (
     <FadeUp delay={delay} className="h-full">
       <Link href={`/blog/${post.slug}/`} className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.06)] transition-shadow duration-300 hover:shadow-[0_20px_50px_rgba(11,11,16,0.10)]">
-        <PostImage post={post} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/10]" />
+        <PostImage post={post} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="aspect-[1200/630]" />
         <div className="flex flex-1 flex-col p-6">
           <span className="w-fit rounded-md bg-[var(--lh-bg)] px-2 py-1 text-[11px] text-[var(--lh-muted)]">{post.category.name}</span>
           <h3 className="mt-4 text-xl font-medium leading-snug tracking-[-0.02em] transition-colors group-hover:text-[var(--lh-brand)]">{post.title}</h3>
@@ -76,8 +76,8 @@ export function PostCard({ post, delay = 0 }: { post: PostCardData; delay?: numb
 function FeaturedPost({ post }: { post: PostCardData }) {
   return (
     <FadeUp>
-      <Link href={`/blog/${post.slug}/`} className="group grid overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.06)] md:grid-cols-[1.25fr_1fr]">
-        <PostImage post={post} priority sizes="(min-width: 768px) 640px, 100vw" className="aspect-[16/10] md:aspect-auto md:min-h-[380px]" />
+      <Link href={`/blog/${post.slug}/`} className="group flex flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.06)]">
+        <PostImage post={post} priority sizes="(min-width: 1200px) 1120px, 100vw" className="aspect-[1200/630]" />
         <div className="flex flex-col justify-center p-8 sm:p-10">
           <span className="lh-pill w-fit">Latest · {post.category.name}</span>
           <h2 className="mt-5 text-[1.9rem] leading-[1.08] tracking-[-0.035em] transition-colors group-hover:text-[var(--lh-brand)] sm:text-[2.4rem]">{post.title}</h2>
