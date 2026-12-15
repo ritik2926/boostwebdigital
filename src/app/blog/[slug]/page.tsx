@@ -7,7 +7,7 @@ import { ORGANIZATION, ORGANIZATION_LOGO_URL, PERSON, breadcrumb } from "@/lib/s
 import { getAllSlugs, getPostBySlug, getRelatedPosts } from "@/lib/blog/source";
 import { formatPostDate, toCard } from "@/lib/blog/cards";
 import { Breadcrumbs, CtaBand, Shell } from "@/components/lighter/ui";
-import { PostCard, PostImage, PostToc, ReadingProgress, ShareLinks } from "@/components/lighter/blog";
+import { PostCard, PostToc, ReadingProgress, ShareLinks } from "@/components/lighter/blog";
 
 const SITE_URL = "https://boostwebdigital.com";
 
@@ -136,8 +136,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {/* Body */}
       <section className="lh-card mx-auto mt-4 max-w-[1200px] px-5 py-10 sm:px-10 sm:py-14">
-        <PostImage post={card} priority sizes="(min-width: 1200px) 1120px, 100vw" className="aspect-[16/8] rounded-[24px]" />
-        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_260px]">
+        {/* No hero image here: the feature image repeats the H1. It still powers the listing cards and og:image. */}
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_260px]">
           <article className="mx-auto w-full max-w-[720px] min-w-0">
             {/* WordPress HTML; heading ids are added server-side in lib/blog/headings.ts so the TOC anchors resolve. */}
             <div className="lh-prose" dangerouslySetInnerHTML={{ __html: post.content }} />
