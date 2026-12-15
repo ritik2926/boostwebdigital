@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
@@ -58,7 +58,7 @@ export function PostCard({ post, delay = 0 }: { post: PostCardData; delay?: numb
   return (
     <FadeUp delay={delay} className="h-full">
       <Link href={`/blog/${post.slug}/`} className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.06)] transition-shadow duration-300 hover:shadow-[0_20px_50px_rgba(11,11,16,0.10)]">
-        <PostImage post={post} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/10]" />
+        <PostImage post={post} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="aspect-[1200/630]" />
         <div className="flex flex-1 flex-col p-6">
           <span className="w-fit rounded-md bg-[var(--lh-bg)] px-2 py-1 text-[11px] text-[var(--lh-muted)]">{post.category.name}</span>
           <h3 className="mt-4 text-xl font-medium leading-snug tracking-[-0.02em] transition-colors group-hover:text-[var(--lh-brand)]">{post.title}</h3>
@@ -76,8 +76,8 @@ export function PostCard({ post, delay = 0 }: { post: PostCardData; delay?: numb
 function FeaturedPost({ post }: { post: PostCardData }) {
   return (
     <FadeUp>
-      <Link href={`/blog/${post.slug}/`} className="group grid overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.06)] md:grid-cols-[1.25fr_1fr]">
-        <PostImage post={post} priority sizes="(min-width: 768px) 640px, 100vw" className="aspect-[16/10] md:aspect-auto md:min-h-[380px]" />
+      <Link href={`/blog/${post.slug}/`} className="group flex flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(11,11,16,0.06)]">
+        <PostImage post={post} priority sizes="(min-width: 1200px) 1120px, 100vw" className="aspect-[1200/630]" />
         <div className="flex flex-col justify-center p-8 sm:p-10">
           <span className="lh-pill w-fit">Latest · {post.category.name}</span>
           <h2 className="mt-5 text-[1.9rem] leading-[1.08] tracking-[-0.035em] transition-colors group-hover:text-[var(--lh-brand)] sm:text-[2.4rem]">{post.title}</h2>
@@ -100,6 +100,21 @@ export function BlogIndex({ posts }: { posts: PostCardData[] }) {
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
+
+  // Filtering hides the featured card above the filter bar, so the page gets
+  // shorter and the browser jumps the reader down to the footer. Remember where
+  // the bar sat before the change and scroll back so it stays in the same spot.
+  const barRef = useRef<HTMLDivElement>(null);
+  const barTop = useRef<number | null>(null);
+  const keepBar = () => {
+    barTop.current = barRef.current?.getBoundingClientRect().top ?? null;
+  };
+  useLayoutEffect(() => {
+    if (barTop.current === null || !barRef.current) return;
+    const shift = barRef.current.getBoundingClientRect().top - barTop.current;
+    barTop.current = null;
+    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
+  }, [cat, q]);
 
   const categories = useMemo(() => {
     const counts = new Map<string, { name: string; n: number }>();
@@ -134,13 +149,13 @@ export function BlogIndex({ posts }: { posts: PostCardData[] }) {
     <section className="lh-card mx-auto mt-4 max-w-[1200px] px-4 py-10 sm:px-8 sm:py-12">
       {featured && <FeaturedPost post={featured} />}
 
-      <div className={`flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between ${featured ? "mt-14" : ""}`}>
+      <div ref={barRef} className={`flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between ${featured ? "mt-14" : ""}`}>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-          <button type="button" aria-pressed={cat === "all"} onClick={() => { setCat("all"); setShown(PAGE); }} className="lh-chip">
+          <button type="button" aria-pressed={cat === "all"} onClick={() => { keepBar(); setCat("all"); setShown(PAGE); }} className="lh-chip">
             All <span className="opacity-60">{posts.length}</span>
           </button>
           {categories.map(([slug, c]) => (
-            <button key={slug} type="button" aria-pressed={cat === slug} onClick={() => { setCat(slug); setShown(PAGE); }} className="lh-chip">
+            <button key={slug} type="button" aria-pressed={cat === slug} onClick={() => { keepBar(); setCat(slug); setShown(PAGE); }} className="lh-chip">
               {c.name} <span className="opacity-60">{c.n}</span>
             </button>
           ))}
@@ -154,7 +169,7 @@ export function BlogIndex({ posts }: { posts: PostCardData[] }) {
           <input
             type="search"
             value={q}
-            onChange={(e) => { setQ(e.target.value); setShown(PAGE); }}
+            onChange={(e) => { keepBar(); setQ(e.target.value); setShown(PAGE); }}
             placeholder="Search articles"
             className="lh-field rounded-full py-2.5 pl-10"
           />
