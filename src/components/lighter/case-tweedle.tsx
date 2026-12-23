@@ -229,6 +229,32 @@ function Strategy() {
             </div>
             <p className="mt-4 text-[13px] text-[var(--lh-muted)]">Share of Google Search clicks.</p>
           </Card>
+          <FadeUp className="lg:col-span-12">
+            <article className="grid gap-10 rounded-[20px] p-6 text-white sm:p-9 lg:grid-cols-12 lg:items-end" style={{ background: BLUE }}>
+              <div className="lg:col-span-6">
+                <h3 className="text-[1.7rem] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[2.1rem]">Found the reel format people save</h3>
+                <p className="mt-3 max-w-[560px] text-[16px] leading-relaxed text-white/85">
+                  One styling reel, a shrug in five steps, was saved more often than it was liked. It brought in about 82% of the followers Tweedle has
+                  today. So the next reels are tutorials too, each built around one product and ending with a clear next step.
+                </p>
+              </div>
+              <div className="lg:col-span-6">
+                <dl className="grid grid-cols-3 gap-4 sm:gap-8">
+                  {[
+                    ["5.5x", "Views a day"],
+                    ["9.6x", "Interactions a day"],
+                    ["3.3x", "Profile visits a day"],
+                  ].map(([n, label]) => (
+                    <div key={label} className="flex flex-col-reverse justify-end border-t border-white/30 pt-4">
+                      <dt className="mt-3 text-[14px] font-medium leading-snug sm:text-[15px]">{label}</dt>
+                      <dd className="text-[2.1rem] font-semibold leading-none tracking-[-0.055em] sm:text-[3.8rem]">{n}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-5 text-[13px] text-white/80">Instagram, last 30 days against the 60 days before.</p>
+              </div>
+            </article>
+          </FadeUp>
           <Card
             className="lg:col-span-5"
             dark
@@ -337,7 +363,7 @@ function Lessons() {
         <div className="rounded-[18px] p-6 text-[15px] leading-relaxed text-[var(--lh-muted)] sm:p-8 lg:col-span-12" style={{ background: PAPER }}>
           <h3 className="font-semibold text-[var(--lh-ink)]">How we measured this</h3>
           <p className="mt-2 max-w-[980px]">
-            Orders and visits come from Tweedle&apos;s Shopify Analytics ad figures from Meta Ads Manager, and search clicks from Google Search Console, all read on 23 December 2026. The 18.5x compares orders placed from 1 November to 22 December 2026
+            Orders and visits come from Tweedle&apos;s Shopify Analytics ad figures from Meta Ads Manager, search clicks from Google Search Console and social figures from Instagram, all read on 23 December 2026. The 18.5x compares orders placed from 1 November to 22 December 2026
             with the same dates in 2025, so the winter season is in both sides. Tweedle was selling little online last winter, so growth starts from a small
             base. Ad sales are the ones Meta links to an ad, before returns and cancellations, and they are not profit. We share ratios because revenue and ad
             spend belong to the client. Shopify and Search Console count Google visits differently, so those two figures won&apos;t match.
