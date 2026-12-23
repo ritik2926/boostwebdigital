@@ -97,17 +97,35 @@ function Results() {
     <section className={`${BLOCK} mt-3 px-5 py-14 text-white sm:px-10 sm:py-20`} style={{ background: BLUE }}>
       <div className="mx-auto max-w-[1380px]">
         <h2 className="sr-only">Results</h2>
-        <dl className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-8 lg:grid-cols-4">
-          {T.results.map((r) => (
-            <div key={r.label} className="flex flex-col-reverse justify-end border-t border-white/30 pt-5">
-              <dt>
-                <span className="mt-4 block text-[17px] font-semibold leading-tight">{r.label}</span>
-                <span className="mt-1 block text-[14px] leading-snug text-white/80">{r.note}</span>
-              </dt>
-              <dd className="text-[3.4rem] font-semibold leading-none tracking-[-0.06em] sm:text-[5.2rem]">{r.v}x</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <h3 className="text-balance text-[1.7rem] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[2.3rem]">Every rupee of ads now brings back 4.5 in sales</h3>
+            <ol className="mt-8 space-y-3">
+              {T.roas.map(([month, x], i) => (
+                <li key={month} className="grid grid-cols-[84px_1fr] items-center gap-3 text-[15px]">
+                  <span>{month}</span>
+                  <span
+                    className="flex h-12 items-center justify-end rounded-[10px] px-3 text-[1.3rem] font-semibold tracking-[-0.04em]"
+                    style={{ width: `${(x / 4.5) * 100}%`, background: i === 2 ? "#fff" : "rgba(255,255,255,0.22)", color: i === 2 ? BLUE : "#fff" }}
+                  >
+                    {x}x
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-8 lg:col-span-7 lg:content-end">
+            {T.results.map((r) => (
+              <div key={r.label} className="flex flex-col-reverse justify-end border-t border-white/30 pt-5">
+                <dt>
+                  <span className="mt-4 block text-[17px] font-semibold leading-tight">{r.label}</span>
+                  <span className="mt-1 block text-[14px] leading-snug text-white/80">{r.note}</span>
+                </dt>
+                <dd className="text-[3.4rem] font-semibold leading-none tracking-[-0.06em] sm:text-[4.6rem]">{r.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   );
@@ -161,17 +179,21 @@ function Strategy() {
           <Card
             className="lg:col-span-7"
             title="Gave every campaign one job"
-            body="Instead of one campaign trying to sell everything, each sales campaign has a clear job. We judge them on purchases, not likes or clicks."
+            body="We judge campaigns on what an order costs, not on likes, and switch off the weak ones. Of 14 sales campaigns since October, 5 are still running. These four bring most of the orders."
           >
-            <ul className="grid grid-cols-3 gap-3">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
               {T.campaigns.map((c) => (
                 <li key={c.name}>
                   <Shot file={c.file} alt="" sizes="(min-width: 1024px) 17vw, 30vw" className="aspect-[4/5] w-full rounded-[12px] bg-[#e6c79a]" />
-                  <span className="mt-3 block text-[14px] font-semibold leading-tight sm:text-[16px]">{c.name}</span>
+                  <span className="mt-3 block text-[1.9rem] font-semibold leading-none tracking-[-0.05em]" style={{ color: BLUE }}>
+                    {c.roas}
+                  </span>
+                  <span className="mt-2 block text-[15px] font-semibold leading-tight">{c.name}</span>
                   <span className="mt-1 block text-[13px] leading-snug text-[var(--lh-muted)]">{c.job}</span>
                 </li>
               ))}
             </ul>
+            <p className="mt-5 text-[13px] text-[var(--lh-muted)]">Sales for every rupee spent, 1 Oct – 23 Dec 2026.</p>
           </Card>
           <Card
             className="lg:col-span-5"
@@ -306,9 +328,10 @@ function Lessons() {
         <div className="rounded-[18px] p-6 text-[15px] leading-relaxed text-[var(--lh-muted)] sm:p-8 lg:col-span-12" style={{ background: PAPER }}>
           <h3 className="font-semibold text-[var(--lh-ink)]">How we measured this</h3>
           <p className="mt-2 max-w-[980px]">
-            All figures come from Tweedle&apos;s Shopify Analytics, read on 23 December 2026. The 18.5x compares orders placed from 1 November to 22 December 2026
+            Orders and visits come from Tweedle&apos;s Shopify Analytics and ad figures from Meta Ads Manager, both read on 23 December 2026. The 18.5x compares orders placed from 1 November to 22 December 2026
             with the same dates in 2025, so the winter season is in both sides. Tweedle was selling little online last winter, so growth starts from a small
-            base. We share ratios because revenue and ad spend belong to the client.
+            base. Ad sales are the ones Meta links to an ad, before returns and cancellations, and they are not profit. We share ratios because revenue and ad
+            spend belong to the client.
           </p>
         </div>
       </div>
@@ -356,7 +379,11 @@ export function TweedleView() {
 
 /** Featured card on /work/: one big photo, client name, services and results. */
 export function CaseStudies() {
-  const stats = [{ v: 18.5, label: "Orders", note: "against last winter" }, ...T.results.slice(0, 1), T.results[2]];
+  const stats = [
+    { v: "18.5x", label: "Orders", note: "against last winter" },
+    { v: "4.5x", label: "Return on ad spend", note: "in December, up from 1.6x in October" },
+    T.results[0],
+  ];
   return (
     <section id="cases" className={`${BLOCK} mt-3 scroll-mt-24 px-5 py-20 sm:px-10 sm:py-28`} style={{ background: PAPER }}>
       <div className="mx-auto max-w-[1380px]">
@@ -387,7 +414,7 @@ export function CaseStudies() {
                     <span className="hidden text-[var(--lh-muted)] sm:block">{s.note}</span>
                   </dt>
                   <dd className="text-[2rem] font-semibold leading-none tracking-[-0.055em] sm:text-[3.4rem]" style={{ color: BLUE }}>
-                    {s.v}x
+                    {s.v}
                   </dd>
                 </div>
               ))}
