@@ -33,7 +33,7 @@ export function Shot({ file, alt, className = "", eager = false, sizes }: { file
 function Hero() {
   return (
     <section className={`${BLOCK} text-white`} style={{ background: INK }}>
-      <div className="mx-auto max-w-[1380px] px-5 pt-10 sm:px-10">
+      <div className="mx-auto max-w-[1460px] px-5 pt-10 sm:px-10">
         <nav aria-label="Breadcrumb" className="text-[13px] text-white/60">
           <Link href="/work/" className="hover:text-white">
             Work
@@ -76,7 +76,7 @@ function Hero() {
           </div>
         </div>
       </div>
-      <div className="flex h-[300px] bg-[#8a421f] sm:h-[400px]">
+      <div className="flex h-[300px] bg-[#8a421f] sm:h-[400px] 2xl:h-[560px]">
         {T.rust.map((p, i) => (
           <Shot
             key={p.file}
@@ -84,7 +84,7 @@ function Hero() {
             alt={p.alt}
             eager
             sizes="(min-width: 768px) 20vw, 50vw"
-            className={`h-full min-w-0 flex-1 object-[50%_12%] ${i > 2 ? "hidden md:block" : i > 1 ? "hidden sm:block" : ""}`}
+            className={`h-full min-w-0 flex-1 object-[50%_3%] ${i > 2 ? "hidden md:block" : i > 1 ? "hidden sm:block" : ""}`}
           />
         ))}
       </div>
