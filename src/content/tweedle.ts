@@ -1,8 +1,8 @@
 /**
  * Tweedle case study (/work/tweedle/ and the featured card on /work/).
  *
- * Every figure is a ratio taken from Tweedle's own Shopify Analytics and Meta
- * Ads Manager on 2026-12-23. The client approved ratios and percentages only: never add
+ * Every figure is a ratio taken from Tweedle's own Shopify Analytics, Meta
+ * Ads Manager and Google Search Console on 2026-12-23. The client approved ratios and percentages only: never add
  * rupee revenue, ad spend or order counts here.
  */
 const CDN = "https://cdn.shopify.com/s/files/1/0591/8244/8751/files/";
@@ -61,14 +61,11 @@ export const TWEEDLE = {
     { name: "Men's mufflers", job: "Sells the easy first buy", roas: "2.9x", file: "Mufflers.jpg" },
   ],
 
-  /** Relative size of the top Google landing pages, homepage = 100. */
-  landing: [
-    ["Homepage", 100],
-    ["Shawls for men", 68],
-    ["Shawls for women", 20],
-    ["Stoles for men", 10],
-    ["Mufflers for men", 8],
-  ] as Array<[string, number]>,
+  /** Share of Google Search clicks by page type, % (Search Console, November then December). */
+  clickShare: [
+    { name: "Category pages", nov: 41, dec: 52 },
+    { name: "Homepage", nov: 45, dec: 33 },
+  ],
 
   guides: [
     { t: "Shawl vs stole vs muffler vs scarf: which should you buy?", href: "https://tweedle.in/blogs/tweedle-blogs/shawl-vs-stole-vs-muffler-vs-scarf" },
