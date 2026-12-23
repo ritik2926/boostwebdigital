@@ -66,6 +66,8 @@ const nextConfig: NextConfig = {
       { source: "/blog/", destination: "/blogs/", permanent: true },
       // Keeps the sitemap URL already submitted in Search Console resolving.
       { source: "/sitemap.xml", destination: "/sitemap_index.xml", permanent: true },
+      // No case-study index page yet, so the Work page stands in for it.
+      { source: "/case-study/", destination: "/work/", permanent: false },
       ...RETIRED_HEALTHCARE_PAGES.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...RETIRED_PAGES.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...RETIRED_POSTS.map(([source, destination]) => ({ source, destination, permanent: true })),
