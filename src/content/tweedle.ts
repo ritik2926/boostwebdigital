@@ -1,8 +1,8 @@
 /**
  * Tweedle case study (/work/tweedle/ and the featured card on /work/).
  *
- * Every figure is a ratio taken from Tweedle's own Shopify Analytics on
- * 2026-12-23. The client approved ratios and percentages only: never add
+ * Every figure is a ratio taken from Tweedle's own Shopify Analytics and Meta
+ * Ads Manager on 2026-12-23. The client approved ratios and percentages only: never add
  * rupee revenue, ad spend or order counts here.
  */
 const CDN = "https://cdn.shopify.com/s/files/1/0591/8244/8751/files/";
@@ -26,11 +26,17 @@ export const TWEEDLE = {
   ],
 
   results: [
-    { v: 17.4, label: "Sales", note: "against the same dates last year" },
-    { v: 4.9, label: "Orders", note: "against the 52 days before we started" },
-    { v: 3.5, label: "Visits from Google", note: "1–22 December against 1–22 October" },
-    { v: 3.7, label: "Visits from Facebook and Instagram", note: "1–22 December against 1–22 October" },
+    { v: "−69%", label: "Ad cost per order", note: "December against October" },
+    { v: "4.9x", label: "Orders", note: "against the 52 days before we started" },
+    { v: "3.5x", label: "Visits from Google", note: "1–22 December against 1–22 October" },
   ],
+
+  /** Sales per rupee of ad spend, all campaigns. December runs to the 23rd. */
+  roas: [
+    ["October", 1.6],
+    ["November", 2.8],
+    ["December", 4.5],
+  ] as Array<[string, number]>,
 
   /** Orders per week as a multiple of the four-week October average (28 Sep – 25 Oct). */
   weeks: [
@@ -49,9 +55,10 @@ export const TWEEDLE = {
   ] as Array<[string, number]>,
 
   campaigns: [
-    { name: "Main sales campaign", job: "Live 17 November. Finds new buyers.", file: "Shawls_2.png" },
-    { name: "Women's shawls", job: "Its own campaign and its own creatives.", file: "Shawls.png" },
-    { name: "Catalogue", job: "Shows products straight from the store.", file: "Mufflers.jpg" },
+    { name: "Retargeting", job: "Brings back people who looked", roas: "5.8x", file: "Men_jpg_49e48473-6ca9-4fc2-bdb9-c6e69f5c55c9.jpg" },
+    { name: "Main sales", job: "Finds new buyers", roas: "4.9x", file: "Shawls_2.png" },
+    { name: "Women's products", job: "Sells the higher-priced pieces", roas: "4.8x", file: "Shawls.png" },
+    { name: "Men's mufflers", job: "Sells the easy first buy", roas: "2.9x", file: "Mufflers.jpg" },
   ],
 
   /** Relative size of the top Google landing pages, homepage = 100. */
