@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { EASE, Icon } from "./ui";
+import { CaseStudies } from "./case-tweedle";
 
 /**
  * Work page body (2026-12-13, v4). Layout follows the Ask Phill homepage
@@ -12,9 +13,9 @@ import { EASE, Icon } from "./ui";
  * cards, "Built for the ambitious" rows, partner pill, dark FAQ, CTA card),
  * recoloured to the Boost Web Digital theme (ink, brand blue, lavender).
  *
- * Honesty rule: clients and website designs are real. Case-study numbers are
- * placeholders and are labelled "Illustrative figures" on the page until the
- * client approves real ones. Swap them in CASES below.
+ * Honesty rule: clients, website designs and case-study numbers are real.
+ * The case-study section and its figures live in case-tweedle.tsx and
+ * src/content/tweedle.ts.
  */
 
 // Theme
@@ -191,81 +192,10 @@ const SITES: Site[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Case studies (dummy figures, labelled on the page)
+// Animated number
 // ---------------------------------------------------------------------------
 
 type Stat = { v: number; prefix?: string; suffix?: string; d?: number; label: string };
-type CaseData = {
-  id: string;
-  n: string;
-  label: string;
-  client: string;
-  title: string;
-  sub: string;
-  steps: Array<{ t: string; b: string }>;
-  stats: Stat[];
-  visual: "seo" | "meta" | "google";
-};
-
-const CASES: CaseData[] = [
-  {
-    id: "seo",
-    n: "02",
-    label: "SEO & AI search case study",
-    client: "navigate",
-    title: "From page two to the answer people see first",
-    sub: "How a visa consultancy started showing up on Google and in AI answers for the searches that bring real applicants.",
-    steps: [
-      { t: "The challenge", b: "Good service, but invisible online. Competitors and directories took the top spots and AI tools never named the business." },
-      { t: "What we did", b: "Rebuilt the site structure, wrote clear answer-first pages for each visa type, added schema, and earned mentions on trusted sites." },
-      { t: "The result", b: "Page-one rankings for high-intent visa searches, more appointment requests, and the brand named in AI answers." },
-    ],
-    stats: [
-      { v: 212, prefix: "+", suffix: "%", label: "Organic visits in six months" },
-      { v: 38, label: "Keywords on page one" },
-      { v: 4, suffix: "/5", label: "AI tools that name the brand" },
-    ],
-    visual: "seo",
-  },
-  {
-    id: "meta-ads",
-    n: "03",
-    label: "Meta Ads case study",
-    client: "tweedle",
-    title: "Ads that sell, not just get likes",
-    sub: "How a Shopify store turned Facebook and Instagram ads into a steady source of orders.",
-    steps: [
-      { t: "The challenge", b: "Boosted posts got likes but few sales, and nobody could tell which ads actually paid for themselves." },
-      { t: "What we did", b: "Set up proper purchase tracking, split prospecting from retargeting, and tested new hooks and formats every week." },
-      { t: "The result", b: "A clear winner set of ads, lower cost per purchase, and budget moved to what really sells." },
-    ],
-    stats: [
-      { v: 4.2, suffix: "x", d: 1, label: "Return on ad spend" },
-      { v: 38, prefix: "−", suffix: "%", label: "Cost per purchase" },
-      { v: 2.6, suffix: "%", d: 1, label: "Click-through rate" },
-    ],
-    visual: "meta",
-  },
-  {
-    id: "google-ads",
-    n: "04",
-    label: "Google Ads case study",
-    client: "kaja",
-    title: "More enquiries from people ready to book",
-    sub: "How a hair restoration studio reached people actively searching for treatment, at a lower cost per lead.",
-    steps: [
-      { t: "The challenge", b: "Ad spend leaked into broad, low-intent searches, and calls and form fills weren't tracked properly." },
-      { t: "What we did", b: "Rebuilt campaigns around treatment-intent keywords, added negative keywords, fixed call and form tracking, and matched landing pages." },
-      { t: "The result", b: "More enquiries from ready-to-book searchers, and every lead traced back to the keyword that brought it." },
-    ],
-    stats: [
-      { v: 3, suffix: "x", label: "More enquiries" },
-      { v: 41, prefix: "−", suffix: "%", label: "Cost per lead" },
-      { v: 62, suffix: "%", label: "Leads from search" },
-    ],
-    visual: "google",
-  },
-];
 
 function CountUp({ s }: { s: Stat }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -293,165 +223,6 @@ function CountUp({ s }: { s: Stat }) {
     </span>
   );
 }
-
-// --- Visuals (neutral, product-style mockups) ------------------------------
-
-function SeoVisual({ step }: { step: number }) {
-  const navigate = { id: "n", title: "Navigate Visa Consultant · Study, tourist & work visas", url: "navigatevisaconsultant.com", ours: true };
-  const others = [
-    { id: "a", title: "Top 10 visa consultants near you (2026 list)", url: "directory-site.com" },
-    { id: "b", title: "Visa services · Book a consultation", url: "competitor-one.com" },
-    { id: "c", title: "Study visa guide for Canada and the UK", url: "visa-forum.com" },
-  ];
-  const order = step === 0 ? [...others, navigate] : step === 1 ? [others[0], navigate, others[1], others[2]] : [navigate, ...others];
-  return (
-    <div className="rounded-[20px] bg-white p-5 shadow-[0_24px_60px_rgba(11,11,16,0.12)] ring-1 ring-black/5 sm:p-6">
-      <div className="flex items-center gap-3 rounded-full border border-[#dfe1e5] px-4 py-2.5 text-[14px]">
-        <Icon name="search" className="h-4 w-4 text-[var(--lh-muted)]" />
-        visa consultant amritsar
-      </div>
-      <AnimatePresence>
-        {step === 2 && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <div className="mt-4 rounded-2xl bg-[#f6f7fb] p-4 text-[13px] leading-relaxed">
-              <p className="flex items-center gap-1.5 text-xs font-medium">
-                <Icon name="spark" className="h-3.5 w-3.5 text-[var(--lh-brand)]" />
-                AI Overview
-              </p>
-              <p className="mt-2 text-[var(--lh-muted)]">
-                For study, tourist and work visas in Amritsar, <span className="text-[var(--lh-ink)]">Navigate Visa Consultant</span> is a well-reviewed
-                option that explains each visa route clearly.
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <ol className="mt-4 flex flex-col gap-2">
-        {order.map((r, k) => (
-          <motion.li
-            key={r.id}
-            layout
-            transition={{ duration: 0.6, ease: EASE }}
-            className={`flex items-start gap-3 rounded-xl p-3 ${"ours" in r ? "bg-[#eef1ff] ring-1 ring-[#c9d1ff]" : ""}`}
-          >
-            <span className="mt-0.5 w-5 shrink-0 text-xs text-[var(--lh-muted)]">#{k + 1 + (step === 0 && "ours" in r ? 7 : 0)}</span>
-            <span className="min-w-0">
-              <span className="block truncate text-[13px] text-[#1a0dab]">{r.title}</span>
-              <span className="block text-[11px] text-[var(--lh-muted)]">{r.url}</span>
-            </span>
-          </motion.li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-function MetaVisual({ step }: { step: number }) {
-  const c = C("tweedle");
-  const bars = [
-    [0.3, 0.35, 0.25, 0.4, 0.3, 0.35],
-    [0.35, 0.45, 0.5, 0.55, 0.6, 0.65],
-    [0.5, 0.6, 0.7, 0.8, 0.85, 1],
-  ][step];
-  return (
-    <div className="grid gap-4 sm:grid-cols-[230px_1fr]">
-      <div className="mx-auto w-[230px] rounded-[28px] bg-[#0b0b10] p-2 shadow-[0_24px_60px_rgba(11,11,16,0.2)]">
-        <div className="overflow-hidden rounded-[22px] bg-white">
-          <div className="flex items-center gap-2 px-3 py-2.5">
-            <Fav c={c} size={24} />
-            <span className="text-[11px] font-medium leading-tight">
-              tweedle
-              <span className="block text-[9px] font-normal text-[var(--lh-muted)]">Sponsored</span>
-            </span>
-          </div>
-          <div className="relative grid aspect-square place-items-center bg-[#f6f2ea]">
-            <div className="h-1/2 w-3/4 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url("${c.logo}")` }} />
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={step}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="absolute bottom-3 left-3 right-3 rounded-lg bg-white/90 px-2.5 py-1.5 text-center text-[11px] font-medium backdrop-blur"
-              >
-                {["Shop the new collection", "Back in stock: your favourites", "Best seller · Free delivery today"][step]}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-          <div className="flex items-center justify-between px-3 py-2.5">
-            <span className="text-[10px] text-[var(--lh-muted)]">tweedle.in</span>
-            <span className="rounded-md bg-[#0b0b10] px-2.5 py-1 text-[10px] text-white">Shop now</span>
-          </div>
-        </div>
-      </div>
-      <div className="rounded-[20px] bg-white p-5 shadow-[0_24px_60px_rgba(11,11,16,0.12)] ring-1 ring-black/5">
-        <p className="text-sm font-medium">Return on ad spend</p>
-        <p className="text-xs text-[var(--lh-muted)]">Weekly · illustrative</p>
-        <div className="mt-6 flex h-40 items-end gap-2">
-          {bars.map((b, k) => (
-            <motion.div key={k} className={`flex-1 rounded-md ${k === bars.length - 1 ? "bg-[#0b0b10]" : "bg-[var(--lh-bg)]"}`} animate={{ height: `${b * 100}%` }} transition={{ duration: 0.7, ease: EASE, delay: k * 0.04 }} />
-          ))}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
-          {["Prospecting", "Retargeting", "Creative tests"].map((t, k) => (
-            <span key={t} className={`rounded-full px-2.5 py-1 ${k <= step ? "bg-[#0b0b10] text-white" : "bg-[var(--lh-bg)] text-[var(--lh-muted)]"}`}>
-              {t}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const LEAD_PATH = "M0,110 C40,108 70,104 100,100 C140,95 170,92 200,80 C240,64 270,56 300,40 C330,26 360,18 400,8";
-
-function GoogleVisual({ step }: { step: number }) {
-  const c = C("kaja");
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="rounded-[20px] bg-white p-5 shadow-[0_24px_60px_rgba(11,11,16,0.12)] ring-1 ring-black/5">
-        <div className="flex items-center gap-3 rounded-full border border-[#dfe1e5] px-4 py-2.5 text-[14px]">
-          <Icon name="search" className="h-4 w-4 text-[var(--lh-muted)]" />
-          hair transplant clinic near me
-        </div>
-        <div className="mt-4 flex items-start gap-3 rounded-xl p-3 ring-1 ring-black/5">
-          <Fav c={c} size={28} />
-          <div className="min-w-0">
-            <p className="text-[11px] text-[var(--lh-muted)]">
-              <span className="font-semibold text-[var(--lh-ink)]">Sponsored</span> · Kaja Hair Studio
-            </p>
-            <p className="mt-0.5 text-[14px] text-[#1a0dab]">Hair Restoration Consultation · Book a Free Assessment</p>
-            <AnimatePresence mode="wait">
-              <motion.p key={step} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-1 text-[12px] text-[var(--lh-muted)]">
-                {["Generic ad copy, shown for broad searches.", "Treatment-specific copy, shown only for high-intent searches.", "Matched landing page · Call and form tracking on."][step]}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-        </div>
-      </div>
-      <div className="rounded-[20px] bg-white p-5 shadow-[0_24px_60px_rgba(11,11,16,0.12)] ring-1 ring-black/5">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium">Enquiries per week</p>
-          <span className="text-xs text-[var(--lh-muted)]">illustrative</span>
-        </div>
-        <svg viewBox="0 0 400 120" className="mt-3 h-32 w-full" aria-hidden>
-          {[30, 60, 90].map((y) => (
-            <line key={y} x1="0" x2="400" y1={y} y2={y} stroke="rgba(11,11,16,0.06)" />
-          ))}
-          <motion.path d={LEAD_PATH} fill="none" stroke="#0b0b10" strokeWidth="2.5" strokeLinecap="round" animate={{ pathLength: [0.25, 0.6, 1][step] }} transition={{ duration: 0.9, ease: EASE }} />
-        </svg>
-      </div>
-    </div>
-  );
-}
-
 
 // ---------------------------------------------------------------------------
 // 1. Hero: dark, huge headline, fan of website designs that cycles
@@ -886,121 +657,6 @@ function Services() {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Case studies: colour text card + live visual card, alternating
-// ---------------------------------------------------------------------------
-
-const CASE_LOOK = [
-  { bg: BLUE, fg: "#ffffff", sub: "rgba(255,255,255,0.7)", chip: "#ffffff", chipFg: BLUE },
-  { bg: TINT, fg: NAVY, sub: "rgba(22,39,198,0.65)", chip: NAVY, chipFg: "#ffffff" },
-  { bg: INK, fg: "#ffffff", sub: "rgba(255,255,255,0.6)", chip: "#ffffff", chipFg: INK },
-];
-const CASE_TAG: Record<string, string> = { seo: "SEO & AI search", meta: "Meta Ads", google: "Google Ads" };
-const CASE_HREF: Record<string, string> = { seo: "/services/seo/", meta: "/services/meta-ads/", google: "/services/google-ads/" };
-
-function LiveVisual({ kind }: { kind: CaseData["visual"] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "-20% 0px -20% 0px" });
-  const reduce = useReducedMotion();
-  const [step, setStep] = useState(reduce ? 2 : 0);
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const t = setTimeout(() => setStep((s) => (s + 1) % 3), 3000);
-    return () => clearTimeout(t);
-  }, [step, inView, reduce]);
-  return (
-    <div ref={ref} className="w-full max-w-[460px]">
-      {kind === "seo" ? <SeoVisual step={step} /> : kind === "meta" ? <MetaVisual step={step} /> : <GoogleVisual step={step} />}
-    </div>
-  );
-}
-
-function Cases() {
-  return (
-    <section id="cases" className={`${BLOCK} mt-3 scroll-mt-28 px-4 py-20 sm:px-8 sm:py-28`} style={{ background: PAPER }}>
-      <div className="text-center">
-        <h2 className="text-[3rem] font-semibold leading-none tracking-[-0.055em] sm:text-[4.6rem]" style={{ color: INK }}>
-          Growth stories
-        </h2>
-        <span className="mt-5 inline-flex rounded-full px-4 py-1.5 text-xs font-medium" style={{ background: TINT2, color: INK }}>
-          Case studies
-        </span>
-      </div>
-      <div className="mx-auto mt-14 flex max-w-[1400px] flex-col gap-4">
-        {CASES.map((c, i) => {
-          const look = CASE_LOOK[i % CASE_LOOK.length];
-          const client = C(c.client);
-          const flip = i % 2 === 1;
-          return (
-            <div key={c.id} id={c.id} className="grid scroll-mt-28 gap-4 md:grid-cols-2 md:items-start">
-              <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.8, ease: EASE }}
-                className={`relative flex min-h-[340px] flex-col rounded-[18px] p-6 sm:p-8 ${flip ? "md:order-2" : ""}`}
-                style={{ background: look.bg, color: look.fg }}
-              >
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="rounded-full px-2.5 py-1 text-[12px] font-medium" style={{ background: look.chip, color: look.chipFg }}>
-                    {CASE_TAG[c.visual]}
-                  </span>
-                  <span className="flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-[12px] font-medium" style={{ borderColor: look.fg }}>
-                    <Fav c={client} size={20} />
-                    {client.name}
-                  </span>
-                  <span className="rounded-full border px-2.5 py-1 text-[12px] font-medium" style={{ borderColor: look.fg }}>
-                    {client.industry}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-[2.1rem] font-semibold leading-[0.98] tracking-[-0.05em] sm:text-[3rem]">{c.title}</h3>
-                <p className="mt-3 max-w-[480px] text-[14px] font-medium leading-snug" style={{ color: look.sub }}>
-                  {c.sub}
-                </p>
-                <div className="mt-8 grid grid-cols-3 gap-3">
-                  {c.stats.map((s) => (
-                    <div key={s.label}>
-                      <div className="text-[1.7rem] font-semibold leading-none tracking-[-0.04em] sm:text-[2.2rem]">
-                        <CountUp s={s} />
-                      </div>
-                      <div className="mt-1.5 text-[11px] leading-tight" style={{ color: look.sub }}>
-                        {s.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-auto flex items-end justify-between gap-4 pt-8">
-                  <span className="text-[11px]" style={{ color: look.sub }}>
-                    Illustrative figures
-                  </span>
-                  <Link
-                    href={CASE_HREF[c.visual]}
-                    aria-label={`${CASE_TAG[c.visual]} service`}
-                    className="flex h-12 w-12 items-center justify-center rounded-full"
-                    style={{ background: look.chip, color: look.chipFg }}
-                  >
-                    <Icon name="arrow" className="h-5 w-5" />
-                  </Link>
-                </div>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 60 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-                className={`flex min-h-[420px] items-center justify-center rounded-[18px] p-6 sm:min-h-[560px] sm:p-10 ${flip ? "md:order-1" : ""}`}
-                style={{ background: i % 2 ? "#ffffff" : TINT }}
-              >
-                <LiveVisual kind={c.visual} />
-              </motion.div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // 7. Highlighted work: stacked cards that scatter as you scroll
 // ---------------------------------------------------------------------------
 
@@ -1163,7 +819,7 @@ const FAQS = [
   },
   {
     q: "Are the case-study numbers real?",
-    a: "The clients and website designs on this page are real. The case-study figures are illustrative for now and will be replaced with numbers our clients approve. Ask us and we'll walk you through real reports on a call.",
+    a: "Yes. They come from the client's own analytics, and each case study says which dates we compared. We share ratios instead of revenue when a client prefers it.",
   },
   {
     q: "How long does SEO take to show results?",
@@ -1281,7 +937,7 @@ export function WorkView() {
       <Statement />
       <ClientsSection />
       <Services />
-      <Cases />
+      <CaseStudies />
       <Highlighted />
       <Ambitious />
       <Partner />
