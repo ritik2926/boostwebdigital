@@ -44,15 +44,6 @@ const LEFT: Site[] = [
     about: "Products, facilities and certifications in one place, for buyers checking a supplier.",
   },
   {
-    name: "Boom Media",
-    industry: "Photography and video studio",
-    img: "/work/boom.jpg",
-    w: 475,
-    h: 920,
-    ground: "#f2c230",
-    about: "The work and the photographers come first. The contact form sits right under them.",
-  },
-  {
     name: "Melbourne Logistics",
     industry: "Freight and logistics, Melbourne",
     img: "/work/melbourne.jpg",
@@ -65,15 +56,6 @@ const LEFT: Site[] = [
 ];
 
 const RIGHT: Site[] = [
-  {
-    name: "Freshfiber Clean",
-    industry: "Cleaning services, Hartford, CT",
-    img: "/work/freshfiber.jpg",
-    w: 585,
-    h: 940,
-    ground: "#a9c77b",
-    about: "One card per cleaning service, with a call button on the first screen.",
-  },
   {
     name: "Babe to Bride",
     industry: "Bridal makeup artist and academy",
