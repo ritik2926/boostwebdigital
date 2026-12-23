@@ -6,9 +6,9 @@ import { WorkView } from "@/components/lighter/work";
 
 const SITE_URL = "https://boostwebdigital.com";
 const PAGE_URL = `${SITE_URL}/work/`;
-const TITLE = "Our Work | Website, SEO & Ads Portfolio | Boost Web Digital";
+const TITLE = "Our Work: Ecommerce Case Studies & Website Design";
 const DESCRIPTION =
-  "Websites, SEO, AI search, Google and Meta ads and content we've delivered for real brands, from a Shopify store to visa consultants and a hair studio.";
+  "See how Tweedle's Shopify store grew orders 18.5x with Meta Ads and SEO, plus eight website designs for visa, logistics, beauty and B2B brands.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
