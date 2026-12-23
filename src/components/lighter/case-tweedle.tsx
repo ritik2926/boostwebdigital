@@ -198,27 +198,36 @@ function Strategy() {
           <Card
             className="lg:col-span-5"
             title="Put SEO where buyers land"
-            body="People search for “shawls for men”, not for a brand they don't know yet. So category pages come first."
+            body="People search for “shawl for men”, not for a brand they don't know yet. So category pages come first. In December they passed the homepage for Google clicks."
           >
-            <p className="text-[13px] font-medium">Where Google visitors enter: homepage and top categories</p>
-            <ul className="mt-4 space-y-3">
-              {T.landing.map(([name, w], i) => (
-                <li key={name}>
-                  <span className="text-[14px]">{name}</span>
-                  <span className="mt-1.5 block h-3 rounded-full" style={{ background: PAPER }}>
-                    <motion.span
-                      className="block h-3 origin-left rounded-full"
-                      style={{ width: `${w}%`, background: i === 0 ? "#b9c2f3" : BLUE }}
-                      initial={reduce ? false : { scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.8, ease: EASE, delay: i * 0.06 }}
-                    />
-                  </span>
-                </li>
+            <p className="text-[4.2rem] font-semibold leading-none tracking-[-0.06em]" style={{ color: BLUE }}>
+              2x
+            </p>
+            <p className="mt-2 text-[15px] leading-snug">clicks a day from searches that don&apos;t mention Tweedle, December against November</p>
+            <div className="mt-8 space-y-5 text-[14px]">
+              {T.clickShare.map((c, i) => (
+                <div key={c.name}>
+                  <p className="font-medium">{c.name}</p>
+                  {[c.nov, c.dec].map((w, k) => (
+                    <div key={k} className="mt-1.5 grid grid-cols-[34px_1fr_40px] items-center gap-2">
+                      <span className="text-[var(--lh-muted)]">{k ? "Dec" : "Nov"}</span>
+                      <span className="block h-4 rounded-[5px]" style={{ background: PAPER }}>
+                        <motion.span
+                          className="block h-4 origin-left rounded-[5px]"
+                          style={{ width: `${(w / 52) * 100}%`, background: i === 0 && k ? BLUE : "#b9c2f3" }}
+                          initial={reduce ? false : { scaleX: 0 }}
+                          whileInView={{ scaleX: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.8, ease: EASE, delay: k * 0.08 }}
+                        />
+                      </span>
+                      <span className="text-right font-medium">{w}%</span>
+                    </div>
+                  ))}
+                </div>
               ))}
-            </ul>
-            <p className="mt-4 text-[13px] text-[var(--lh-muted)]">Relative visits, 1 Nov – 22 Dec 2026.</p>
+            </div>
+            <p className="mt-4 text-[13px] text-[var(--lh-muted)]">Share of Google Search clicks.</p>
           </Card>
           <Card
             className="lg:col-span-5"
@@ -328,10 +337,10 @@ function Lessons() {
         <div className="rounded-[18px] p-6 text-[15px] leading-relaxed text-[var(--lh-muted)] sm:p-8 lg:col-span-12" style={{ background: PAPER }}>
           <h3 className="font-semibold text-[var(--lh-ink)]">How we measured this</h3>
           <p className="mt-2 max-w-[980px]">
-            Orders and visits come from Tweedle&apos;s Shopify Analytics and ad figures from Meta Ads Manager, both read on 23 December 2026. The 18.5x compares orders placed from 1 November to 22 December 2026
+            Orders and visits come from Tweedle&apos;s Shopify Analytics ad figures from Meta Ads Manager, and search clicks from Google Search Console, all read on 23 December 2026. The 18.5x compares orders placed from 1 November to 22 December 2026
             with the same dates in 2025, so the winter season is in both sides. Tweedle was selling little online last winter, so growth starts from a small
             base. Ad sales are the ones Meta links to an ad, before returns and cancellations, and they are not profit. We share ratios because revenue and ad
-            spend belong to the client.
+            spend belong to the client. Shopify and Search Console count Google visits differently, so those two figures won&apos;t match.
           </p>
         </div>
       </div>
