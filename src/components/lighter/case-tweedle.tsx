@@ -447,54 +447,44 @@ export function TweedleView() {
 }
 
 /** Featured card on /work/: one big photo, client name, services and results. */
-export function CaseStudies() {
+export function FeaturedCase() {
   const stats = [
     { v: "18.5x", label: "Orders", note: "against last winter" },
     { v: "4.5x", label: "Return on ad spend", note: "in December, up from 1.6x in October" },
     T.results[0],
   ];
   return (
-    <section id="cases" className={`${BLOCK} mt-3 scroll-mt-24 px-5 py-20 sm:px-10 sm:py-28`} style={{ background: PAPER }}>
-      <div className="mx-auto max-w-[1380px]">
-        <div className="flex flex-col items-center text-center">
-          <h2 className="text-[17vw] font-semibold leading-[0.85] tracking-[-0.065em] sm:text-[8.5rem]" style={{ color: INK }}>
-            Growth stories
-          </h2>
-          <p className="mt-8 max-w-[440px] text-[17px] leading-snug text-[var(--lh-muted)]">Real clients and real numbers, taken from their own dashboards.</p>
-        </div>
-        <Link href={T.path} className="group mt-14 block sm:mt-20" style={{ color: INK }}>
-          <div className="flex aspect-[4/5] overflow-hidden rounded-[20px] bg-[#8a421f] sm:aspect-[2/1]">
-            {T.rust.slice(0, 3).map((p, i) => (
-              <div key={p.file} className={`h-full min-w-0 flex-1 overflow-hidden ${i ? "hidden sm:block" : ""}`}>
-                <Shot file={p.file} alt={p.alt} sizes="(min-width: 640px) 33vw, 100vw" className="h-full w-full object-[50%_15%] transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-              </div>
-            ))}
+    <Link href={T.path} className="group block" style={{ color: INK }}>
+      <div className="flex aspect-[4/5] overflow-hidden rounded-[20px] bg-[#8a421f] sm:aspect-[2/1]">
+        {T.rust.slice(0, 3).map((p, i) => (
+          <div key={p.file} className={`h-full min-w-0 flex-1 overflow-hidden ${i ? "hidden sm:block" : ""}`}>
+            <Shot file={p.file} alt={p.alt} sizes="(min-width: 640px) 33vw, 100vw" className="h-full w-full object-[50%_15%] transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
           </div>
-          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-            <h3 className="text-[3rem] font-semibold leading-none tracking-[-0.055em] sm:text-[4.6rem]">Tweedle</h3>
-            <span className="text-[15px] text-[var(--lh-muted)]">{T.services} / 2026</span>
-          </div>
-          <div className="mt-8 grid gap-8 border-t border-black/10 pt-7 lg:grid-cols-[1fr_auto] lg:items-end">
-            <dl className="grid grid-cols-3 gap-4 sm:gap-10">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse justify-end">
-                  <dt className="mt-2 text-[13px] leading-snug sm:text-[15px]">
-                    <span className="block font-medium">{s.label}</span>
-                    <span className="hidden text-[var(--lh-muted)] sm:block">{s.note}</span>
-                  </dt>
-                  <dd className="text-[2rem] font-semibold leading-none tracking-[-0.055em] sm:text-[3.4rem]">
-                    {s.v}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <span className="inline-flex h-14 w-fit items-center gap-3 rounded-full px-7 text-[16px] font-medium text-white transition-colors bg-[#0b0b10] group-hover:bg-[#2221ee]">
-              Read the case study
-              <Icon name="arrow" className="h-5 w-5" />
-            </span>
-          </div>
-        </Link>
+        ))}
       </div>
-    </section>
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h2 className="text-[3rem] font-semibold leading-none tracking-[-0.055em] sm:text-[4.6rem]">Tweedle</h2>
+        <span className="text-[15px] text-[var(--lh-muted)]">{T.services} / 2026</span>
+      </div>
+      <div className="mt-8 grid gap-8 border-t border-black/10 pt-7 lg:grid-cols-[1fr_auto] lg:items-end">
+        <dl className="grid grid-cols-3 gap-4 sm:gap-10">
+          {stats.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-2 text-[13px] leading-snug sm:text-[15px]">
+                <span className="block font-medium">{s.label}</span>
+                <span className="hidden text-[var(--lh-muted)] sm:block">{s.note}</span>
+              </dt>
+              <dd className="text-[2rem] font-semibold leading-none tracking-[-0.055em] sm:text-[3.4rem]">
+                {s.v}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <span className="inline-flex h-14 w-fit items-center gap-3 rounded-full px-7 text-[16px] font-medium text-white transition-colors bg-[#0b0b10] group-hover:bg-[#2221ee]">
+          Read the case study
+          <Icon name="arrow" className="h-5 w-5" />
+        </span>
+      </div>
+    </Link>
   );
 }
