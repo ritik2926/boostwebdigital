@@ -1,5 +1,5 @@
 /**
- * Tweedle case study (/work/tweedle/ and the featured card on /work/).
+ * Tweedle case study (/case-study/tweedle/ and the featured card on /work/).
  *
  * Every figure is a ratio taken from Tweedle's own Shopify Analytics, Meta
  * Ads Manager and Google Search Console on 2026-12-23. The client approved ratios and percentages only: never add
@@ -9,10 +9,10 @@ const CDN = "https://cdn.shopify.com/s/files/1/0591/8244/8751/files/";
 export const shot = (file: string, width: number) => `${CDN}${file}?width=${width}`;
 
 export const TWEEDLE = {
-  path: "/work/tweedle/",
-  title: "Tweedle Case Study: 18.5x Orders in One Winter | Boost Web Digital",
+  path: "/case-study/tweedle/",
+  title: "Ecommerce Case Study: How Tweedle Grew Orders 18.5x",
   description:
-    "How Tweedle, an Indian shawl and muffler store, took 18.5x the orders of last winter with Meta Ads and Shopify SEO. The strategy, the work and the results.",
+    "Tweedle ecommerce case study: how a Shopify store grew orders 18.5x in one winter with Meta Ads, SEO and Instagram. See the strategy and real results.",
   published: "2026-12-23",
   services: "Meta Ads · SEO · Social",
 
