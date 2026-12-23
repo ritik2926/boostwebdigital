@@ -8,7 +8,7 @@ const SITE_URL = "https://boostwebdigital.com";
 const PAGE_URL = `${SITE_URL}/work/`;
 const TITLE = "Our Work: Ecommerce Case Studies & Website Design";
 const DESCRIPTION =
-  "See how Tweedle's Shopify store grew orders 18.5x with Meta Ads and SEO, plus eight website designs for visa, logistics, beauty and B2B brands.";
+  "See how Tweedle's Shopify store grew orders 18.5x with Meta Ads and SEO, plus six website designs for visa, logistics, beauty and B2B brands.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
